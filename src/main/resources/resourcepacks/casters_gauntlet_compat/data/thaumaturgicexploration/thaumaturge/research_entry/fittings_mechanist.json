@@ -1,0 +1,47 @@
+{
+  "category": "casters_gauntlet:casters_gauntlet",
+  "name": "research.thaumaturgicexploration.fittings_mechanist.title",
+  "parents": [
+    "casters_gauntlet:fittings_thaumium",
+    "thaumaturgicexploration:cap_mechanist"
+  ],
+  "column": 6,
+  "row": -2,
+  "icons": [
+    "thaumaturgicexploration:finger_caps_mechanist"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumaturgicexploration.fittings_mechanist.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "casters_gauntlet:casters_gauntlet",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.thaumaturgicexploration.fittings_mechanist.stage_0",
+      "recipes": [
+        "thaumaturgicexploration:gauntlet/finger_caps/mechanist_inert",
+        "thaumaturgicexploration:gauntlet/finger_caps/mechanist_charge"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:machina",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 2
+    }
+  ],
+  "complexity": 2
+}

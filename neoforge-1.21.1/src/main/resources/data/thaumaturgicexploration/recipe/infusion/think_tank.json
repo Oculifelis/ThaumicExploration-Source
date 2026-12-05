@@ -1,0 +1,59 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:desiderium",
+      "amount": 32
+    },
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 48
+    },
+    {
+      "aspect": "thaumaturge:sensus",
+      "amount": 32
+    },
+    {
+      "aspect": "thaumaturge:exanimis",
+      "amount": 32
+    },
+    {
+      "aspect": "thaumaturge:alienis",
+      "amount": 24
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 16
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:jar_normal"
+  },
+  "components": [
+    {
+      "item": "thaumaturgicexploration:pure_brain"
+    },
+    {
+      "item": "thaumaturge:scribing_tools"
+    },
+    {
+      "item": "thaumaturgicexploration:pure_brain"
+    },
+    {
+      "item": "thaumaturge:thaumonomicon"
+    },
+    {
+      "item": "thaumaturgicexploration:pure_brain"
+    },
+    {
+      "item": "thaumaturge:thaumometer"
+    }
+  ],
+  "instability": 6,
+  "research": {
+    "entry": "thaumaturgicexploration:think_tank"
+  },
+  "result": {
+    "id": "thaumaturgicexploration:think_tank"
+  }
+}

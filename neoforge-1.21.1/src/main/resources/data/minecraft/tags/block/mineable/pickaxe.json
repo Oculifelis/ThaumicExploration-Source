@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "thaumaturgicexploration:everburn_urn",
+    "thaumaturgicexploration:replicator",
+    "thaumaturgicexploration:soul_crucible",
+    "thaumaturgicexploration:soul_brazier"
+  ]
+}

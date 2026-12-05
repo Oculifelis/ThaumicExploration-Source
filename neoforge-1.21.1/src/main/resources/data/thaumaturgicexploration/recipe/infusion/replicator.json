@@ -1,0 +1,54 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:fabrico",
+      "amount": 50
+    },
+    {
+      "aspect": "thaumaturge:machina",
+      "amount": 30
+    },
+    {
+      "aspect": "thaumaturge:instrumentum",
+      "amount": 30
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 20
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:pedestal_arcane"
+  },
+  "components": [
+    {
+      "item": "thaumaturge:arcane_workbench"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    }
+  ],
+  "instability": 9,
+  "research": {
+    "entry": "thaumaturgicexploration:replicator"
+  },
+  "result": {
+    "id": "thaumaturgicexploration:replicator"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:mortuus",
+      "amount": 32
+    },
+    {
+      "aspect": "thaumaturge:tenebrae",
+      "amount": 32
+    },
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 32
+    }
+  ],
+  "catalyst": {
+    "item": "minecraft:nether_star"
+  },
+  "components": [
+    {
+      "item": "thaumaturge:brain"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    }
+  ],
+  "instability": 7,
+  "research": {
+    "entry": "thaumaturgicexploration:soul_brazier"
+  },
+  "result": {
+    "id": "thaumaturgicexploration:soul_brazier"
+  }
+}

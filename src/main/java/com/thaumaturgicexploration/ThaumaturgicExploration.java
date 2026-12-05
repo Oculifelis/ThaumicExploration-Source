@@ -1,6 +1,7 @@
 package com.thaumaturgicexploration;
 
 import com.mojang.logging.LogUtils;
+import com.thaumaturgicexploration.compat.castersgauntlet.GauntletCompat;
 import com.thaumaturgicexploration.boots.BootEvents;
 import com.thaumaturgicexploration.brazier.BrazierTickets;
 import com.thaumaturgicexploration.brazier.PendingWarp;
@@ -27,6 +28,7 @@ public final class ThaumaturgicExploration {
         SelfTest.register();
         TXRods.register(modBus);
         TXCaps.register(modBus);
+        GauntletCompat.init(modBus);
         TXBoots.register(modBus);
         TXTaint.register(modBus);
         RodEvents.register();

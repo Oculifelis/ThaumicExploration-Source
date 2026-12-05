@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:gems/lapis"
+      }
+    }
+  ],
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [],
+  "key": {
+    "N": "#c:gems/lapis"
+  },
+  "pattern": [
+    "N N",
+    "NNN"
+  ],
+  "research": {
+    "entry": "thaumaturgicexploration:fittings_sojourner"
+  },
+  "result": {
+    "id": "thaumaturgicexploration:finger_caps_sojourner_inert"
+  },
+  "vis": 18
+}

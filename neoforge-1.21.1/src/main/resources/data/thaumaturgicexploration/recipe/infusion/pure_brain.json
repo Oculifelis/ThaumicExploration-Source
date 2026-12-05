@@ -1,0 +1,38 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:humanus",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 6
+    },
+    {
+      "aspect": "thaumaturge:victus",
+      "amount": 2
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:brain"
+  },
+  "components": [
+    {
+      "item": "minecraft:fermented_spider_eye"
+    },
+    {
+      "item": "minecraft:golden_apple"
+    },
+    {
+      "item": "minecraft:water_bucket"
+    }
+  ],
+  "instability": 3,
+  "research": {
+    "entry": "thaumaturgicexploration:brain_cure"
+  },
+  "result": {
+    "id": "thaumaturgicexploration:pure_brain"
+  }
+}

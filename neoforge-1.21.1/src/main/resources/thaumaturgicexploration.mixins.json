@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thaumaturgicexploration.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "EverfullUrnMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

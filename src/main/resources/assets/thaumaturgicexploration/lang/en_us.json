@@ -147,7 +147,7 @@
   "research.thaumaturgicexploration.disarming.stage_1": "Infuse a book with Disarming and apply it to a sword at an anvil. Struck creatures may drop the weapon they are holding: one blow in eight at the first level, one in six at the second and one in four at the third. Players are never disarmed, and the enchantment will not sit with Looting.",
   "research.thaumaturgicexploration.disarming.title": "Enchantment: Disarming",
   "research.thaumaturgicexploration.discount_rings.stage_0": "Primal crystals pressed into a band might lend the wearer a feel for vis.",
-  "research.thaumaturgicexploration.discount_rings.stage_1": "Six rings, one for each primal, each made from four crystals of its aspect. Worn in a ring slot, a primal ring makes all your wand and focus casting cost 3% less vis. The rings stack with each other and with Thaumaturge's own gear.",
+  "research.thaumaturgicexploration.discount_rings.stage_1": "Six rings, one for each primal, each made from four crystals of its aspect. Worn in a ring slot, a primal ring makes wand and focus casting cost 3% less of its own aspect only. The rings stack with each other and with Thaumaturge's own gear.",
   "research.thaumaturgicexploration.discount_rings.title": "Primal Rings",
   "research.thaumaturgicexploration.dreamcatcher.stage_0": "Dreamcatchers are said to keep nightmares from reaching the mind. Taint is no dream, but perhaps a dreamcatcher could be taught to catch it all the same.",
   "research.thaumaturgicexploration.dreamcatcher.stage_1": "Wear the Wispy Dreamcatcher as a charm, or simply carry it in your hotbar, and three times in four it turns aside harm from taint, taintacles, swarms and tainted creatures. It will not stop everything, but tainted lands become far less dangerous.",

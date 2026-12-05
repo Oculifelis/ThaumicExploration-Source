@@ -1,0 +1,45 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:vitium",
+      "amount": 32
+    },
+    {
+      "aspect": "thaumaturge:aversio",
+      "amount": 8
+    },
+    {
+      "aspect": "thaumaturge:praemunio",
+      "amount": 16
+    },
+    {
+      "aspect": "thaumaturge:bestia",
+      "amount": 8
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:ring_mundane"
+  },
+  "components": [
+    {
+      "item": "thaumaturge:tainted_goo"
+    },
+    {
+      "item": "thaumaturge:taint_tendril"
+    },
+    {
+      "item": "thaumaturge:tainted_goo"
+    },
+    {
+      "item": "thaumaturge:taint_tendril"
+    }
+  ],
+  "instability": 4,
+  "research": {
+    "entry": "thaumaturgicexploration:tentacle_ring"
+  },
+  "result": {
+    "id": "thaumaturgicexploration:tentacle_ring"
+  }
+}

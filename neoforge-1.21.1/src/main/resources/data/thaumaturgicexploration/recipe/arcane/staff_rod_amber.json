@@ -1,0 +1,24 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [],
+  "key": {
+    "G": {
+      "item": "thaumaturgicexploration:wand_rod_amber"
+    },
+    "S": {
+      "item": "thaumaturge:primal_charm"
+    }
+  },
+  "pattern": [
+    "  S",
+    " G ",
+    "G  "
+  ],
+  "research": {
+    "entry": "thaumaturgicexploration:rod_amber_staff"
+  },
+  "result": {
+    "id": "thaumaturgicexploration:staff_rod_amber"
+  },
+  "vis": 18
+}

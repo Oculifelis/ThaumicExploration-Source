@@ -20,8 +20,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /** Held-wand behaviour shared by every rod, driven by the rod's data map entries (none = does nothing). */
-final class RodBehaviour {
-    static void update(ItemStack wand, Player player) {
+public final class RodBehaviour {
+    public static void update(ItemStack wand, Player player) {
         if (player.level().isClientSide()) {
             return;
         }

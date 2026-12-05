@@ -1,0 +1,12 @@
+{
+  "values": {
+    "thaumaturgicexploration:stabilizer_belt": [
+      {
+        "attribute": "minecraft:generic.knockback_resistance",
+        "id": "thaumaturgicexploration:stabilizer_belt",
+        "amount": 1.0,
+        "operation": "add_value"
+      }
+    ]
+  }
+}

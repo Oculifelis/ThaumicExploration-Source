@@ -1,0 +1,101 @@
+{
+  "parent": "thaumaturgicexploration:item/linked_chest_seal_purple",
+  "overrides": [
+    {
+      "predicate": {
+        "thaumaturgicexploration:seal_color": 0.0625
+      },
+      "model": "thaumaturgicexploration:item/linked_chest_seal_white"
+    },
+    {
+      "predicate": {
+        "thaumaturgicexploration:seal_color": 0.125
+      },
+      "model": "thaumaturgicexploration:item/linked_chest_seal_orange"
+    },
+    {
+      "predicate": {
+        "thaumaturgicexploration:seal_color": 0.1875
+      },
+      "model": "thaumaturgicexploration:item/linked_chest_seal_magenta"
+    },
+    {
+      "predicate": {
+        "thaumaturgicexploration:seal_color": 0.25
+      },
+      "model": "thaumaturgicexploration:item/linked_chest_seal_light_blue"
+    },
+    {
+      "predicate": {
+        "thaumaturgicexploration:seal_color": 0.3125
+      },
+      "model": "thaumaturgicexploration:item/linked_chest_seal_yellow"
+    },
+    {
+      "predicate": {
+        "thaumaturgicexploration:seal_color": 0.375
+      },
+      "model": "thaumaturgicexploration:item/linked_chest_seal_lime"
+    },
+    {
+      "predicate": {
+        "thaumaturgicexploration:seal_color": 0.4375
+      },
+      "model": "thaumaturgicexploration:item/linked_chest_seal_pink"
+    },
+    {
+      "predicate": {
+        "thaumaturgicexploration:seal_color": 0.5
+      },
+      "model": "thaumaturgicexploration:item/linked_chest_seal_gray"
+    },
+    {
+      "predicate": {
+        "thaumaturgicexploration:seal_color": 0.5625
+      },
+      "model": "thaumaturgicexploration:item/linked_chest_seal_light_gray"
+    },
+    {
+      "predicate": {
+        "thaumaturgicexploration:seal_color": 0.625
+      },
+      "model": "thaumaturgicexploration:item/linked_chest_seal_cyan"
+    },
+    {
+      "predicate": {
+        "thaumaturgicexploration:seal_color": 0.6875
+      },
+      "model": "thaumaturgicexploration:item/linked_chest_seal_purple"
+    },
+    {
+      "predicate": {
+        "thaumaturgicexploration:seal_color": 0.75
+      },
+      "model": "thaumaturgicexploration:item/linked_chest_seal_blue"
+    },
+    {
+      "predicate": {
+        "thaumaturgicexploration:seal_color": 0.8125
+      },
+      "model": "thaumaturgicexploration:item/linked_chest_seal_brown"
+    },
+    {
+      "predicate": {
+        "thaumaturgicexploration:seal_color": 0.875
+      },
+      "model": "thaumaturgicexploration:item/linked_chest_seal_green"
+    },
+    {
+      "predicate": {
+        "thaumaturgicexploration:seal_color": 0.9375
+      },
+      "model": "thaumaturgicexploration:item/linked_chest_seal_red"
+    },
+    {
+      "predicate": {
+        "thaumaturgicexploration:seal_color": 1.0
+      },
+      "model": "thaumaturgicexploration:item/linked_chest_seal_black"
+    }
+  ]
+}

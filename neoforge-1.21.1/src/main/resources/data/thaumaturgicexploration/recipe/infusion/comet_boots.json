@@ -1,0 +1,44 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:aqua",
+      "amount": 25
+    },
+    {
+      "aspect": "thaumaturge:gelum",
+      "amount": 25
+    },
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 50
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:traveller_boots"
+  },
+  "components": [
+    {
+      "item": "thaumaturge:crystal_aqua"
+    },
+    {
+      "item": "minecraft:snow_block"
+    },
+    {
+      "item": "minecraft:snow_block"
+    },
+    {
+      "item": "minecraft:snow_block"
+    },
+    {
+      "item": "minecraft:blue_ice"
+    }
+  ],
+  "instability": 4,
+  "research": {
+    "entry": "thaumaturgicexploration:comet_boots"
+  },
+  "result": {
+    "id": "thaumaturgicexploration:comet_boots"
+  }
+}

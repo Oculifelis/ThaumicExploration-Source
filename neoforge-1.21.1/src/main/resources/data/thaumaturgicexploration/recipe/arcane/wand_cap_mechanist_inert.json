@@ -1,0 +1,40 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [
+    {
+      "aspect": "thaumaturge:ignis",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:perditio",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    }
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:redstone"
+    },
+    "B": {
+      "item": "minecraft:piston"
+    },
+    "C": {
+      "item": "minecraft:repeater"
+    }
+  },
+  "pattern": [
+    "AAA",
+    "ABA",
+    " C "
+  ],
+  "research": {
+    "entry": "thaumaturgicexploration:cap_mechanist"
+  },
+  "result": {
+    "id": "thaumaturgicexploration:wand_cap_mechanist_inert"
+  },
+  "vis": 18
+}

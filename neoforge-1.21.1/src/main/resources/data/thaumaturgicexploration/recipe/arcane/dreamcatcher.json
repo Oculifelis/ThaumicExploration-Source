@@ -1,0 +1,39 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:perditio",
+      "amount": 2
+    }
+  ],
+  "key": {
+    "G": {
+      "item": "thaumaturge:tainted_goo"
+    },
+    "P": {
+      "item": "thaumaturge:plank_greatwood"
+    },
+    "S": {
+      "item": "thaumaturge:taint_tendril"
+    },
+    "F": {
+      "item": "minecraft:feather"
+    }
+  },
+  "pattern": [
+    "GPG",
+    "PSP",
+    "FPF"
+  ],
+  "research": {
+    "entry": "thaumaturgicexploration:dreamcatcher"
+  },
+  "result": {
+    "id": "thaumaturgicexploration:dreamcatcher"
+  },
+  "vis": 30
+}

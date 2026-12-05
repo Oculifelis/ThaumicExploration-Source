@@ -1,0 +1,30 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:permutatio",
+      "amount": 12
+    },
+    {
+      "aspect": "thaumaturge:potentia",
+      "amount": 8
+    },
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 4
+    }
+  ],
+  "catalyst": "thaumaturgicexploration:finger_caps_sojourner_inert",
+  "components": [
+    "thaumaturge:salis_mundus",
+    "thaumaturge:salis_mundus",
+    "thaumaturge:salis_mundus"
+  ],
+  "instability": 5,
+  "research": {
+    "entry": "thaumaturgicexploration:fittings_sojourner"
+  },
+  "result": {
+    "id": "thaumaturgicexploration:finger_caps_sojourner"
+  }
+}

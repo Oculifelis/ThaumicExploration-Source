@@ -1,0 +1,34 @@
+{
+  "values": {
+    "thaumaturgicexploration:ring_aer": {
+      "aspects": {
+        "thaumaturge:aer": 3
+      }
+    },
+    "thaumaturgicexploration:ring_terra": {
+      "aspects": {
+        "thaumaturge:terra": 3
+      }
+    },
+    "thaumaturgicexploration:ring_ignis": {
+      "aspects": {
+        "thaumaturge:ignis": 3
+      }
+    },
+    "thaumaturgicexploration:ring_aqua": {
+      "aspects": {
+        "thaumaturge:aqua": 3
+      }
+    },
+    "thaumaturgicexploration:ring_ordo": {
+      "aspects": {
+        "thaumaturge:ordo": 3
+      }
+    },
+    "thaumaturgicexploration:ring_perditio": {
+      "aspects": {
+        "thaumaturge:perditio": 3
+      }
+    }
+  }
+}

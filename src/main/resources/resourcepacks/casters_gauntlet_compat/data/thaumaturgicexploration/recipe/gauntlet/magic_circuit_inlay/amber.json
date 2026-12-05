@@ -1,0 +1,38 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 12
+    },
+    {
+      "aspect": "thaumaturge:vinculum",
+      "amount": 6
+    },
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 4
+    }
+  ],
+  "catalyst": "thaumaturgicexploration:wand_rod_amber",
+  "components": [
+    "thaumaturge:salis_mundus",
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:vinculum"
+        }
+      },
+      "items": "thaumaturge:essentia_crystal"
+    },
+    "minecraft:string"
+  ],
+  "instability": 3,
+  "research": {
+    "entry": "thaumaturgicexploration:inlay_amber"
+  },
+  "result": {
+    "id": "thaumaturgicexploration:magic_circuit_inlay_amber"
+  }
+}

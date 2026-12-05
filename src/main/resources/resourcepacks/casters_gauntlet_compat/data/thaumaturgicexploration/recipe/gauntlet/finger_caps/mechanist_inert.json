@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/redstone"
+      }
+    }
+  ],
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [],
+  "key": {
+    "N": "#c:dusts/redstone"
+  },
+  "pattern": [
+    "N N",
+    "NNN"
+  ],
+  "research": {
+    "entry": "thaumaturgicexploration:fittings_mechanist"
+  },
+  "result": {
+    "id": "thaumaturgicexploration:finger_caps_mechanist_inert"
+  },
+  "vis": 18
+}

@@ -1,0 +1,46 @@
+{
+  "category": "casters_gauntlet:casters_gauntlet",
+  "name": "research.thaumaturgicexploration.inlay_amber.title",
+  "parents": [
+    "casters_gauntlet:inlay_greatwood",
+    "thaumaturgicexploration:rod_amber"
+  ],
+  "column": -6,
+  "row": -2,
+  "icons": [
+    "thaumaturgicexploration:magic_circuit_inlay_amber"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumaturgicexploration.inlay_amber.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "casters_gauntlet:casters_gauntlet",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.thaumaturgicexploration.inlay_amber.stage_0",
+      "recipes": [
+        "thaumaturgicexploration:gauntlet/magic_circuit_inlay/amber"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:vinculum",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 2
+    }
+  ],
+  "complexity": 2
+}

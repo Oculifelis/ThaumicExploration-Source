@@ -1,0 +1,16 @@
+{
+  "gauntlet.casters_gauntlet.cap.gauntlet_mechanist": "Mechanist's Fitted",
+  "gauntlet.casters_gauntlet.cap.gauntlet_sojourner": "Sojourner's Fitted",
+  "gauntlet.casters_gauntlet.rod.gauntlet_amber": "Amber",
+  "item.thaumaturgicexploration.finger_caps_mechanist": "Charged Mechanist's Finger Caps",
+  "item.thaumaturgicexploration.finger_caps_mechanist_inert": "Inert Mechanist's Finger Caps",
+  "item.thaumaturgicexploration.finger_caps_sojourner": "Charged Sojourner's Finger Caps",
+  "item.thaumaturgicexploration.finger_caps_sojourner_inert": "Inert Sojourner's Finger Caps",
+  "item.thaumaturgicexploration.magic_circuit_inlay_amber": "Amber Magic Circuit Inlay",
+  "research.thaumaturgicexploration.fittings_mechanist.stage_0": "Mechanist's caps keep their link to vis relays when they are worked into finger caps.<BR>Mechanist's finger caps refill a held gauntlet from a nearby vis relay network, as the wand caps do.",
+  "research.thaumaturgicexploration.fittings_mechanist.title": "Mechanist's Fittings",
+  "research.thaumaturgicexploration.fittings_sojourner.stage_0": "Sojourner's caps still drink from the aura when they are worked into finger caps.<BR>Sojourner's finger caps refill a held gauntlet from the aura of its chunk, as the wand caps do.",
+  "research.thaumaturgicexploration.fittings_sojourner.title": "Sojourner's Fittings",
+  "research.thaumaturgicexploration.inlay_amber.stage_0": "Amber set into a circuit still fills itself, slowly, out of nothing.<BR>The amber inlay holds less vis than an amber wand core but refills every short primal at the same slow pace.",
+  "research.thaumaturgicexploration.inlay_amber.title": "Amber Circuit Inlay"
+}
