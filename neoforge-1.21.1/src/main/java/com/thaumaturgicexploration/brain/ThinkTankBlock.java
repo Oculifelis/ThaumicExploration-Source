@@ -70,10 +70,13 @@ public class ThinkTankBlock extends BaseEntityBlock {
         if (ThinkTankBlockEntity.recipe(stack) == null || !(level.getBlockEntity(pos) instanceof ThinkTankBlockEntity tank)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
+        ItemStack in = tank.stackIn(0);
+        if (!in.isEmpty() && (!ItemStack.isSameItemSameComponents(in, stack) || in.getCount() >= stack.getMaxStackSize())) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
         if (!level.isClientSide()) {
-            ItemStack in = tank.stackIn(0);
-            if (in.isEmpty() || ItemStack.isSameItemSameComponents(in, stack)) {
-                int moved = Math.min(stack.getCount(), stack.getMaxStackSize() - in.getCount());
+            int moved = Math.min(stack.getCount(), stack.getMaxStackSize() - in.getCount());
+            if (moved > 0) {
                 tank.setStack(0, in.isEmpty() ? stack.copyWithCount(moved) : in.copyWithCount(in.getCount() + moved));
                 stack.shrink(moved);
             }
@@ -86,9 +89,11 @@ public class ThinkTankBlock extends BaseEntityBlock {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ThinkTankBlockEntity tank) {
             int slot = tank.stackIn(1).isEmpty() ? 0 : 1;
             ItemStack taken = tank.stackIn(slot);
-            tank.setStack(slot, ItemStack.EMPTY);
-            if (!player.getInventory().add(taken)) {
-                player.drop(taken, false);
+            if (!taken.isEmpty()) {
+                tank.setStack(slot, ItemStack.EMPTY);
+                if (!player.getInventory().add(taken)) {
+                    player.drop(taken, false);
+                }
             }
         }
         return InteractionResult.SUCCESS;

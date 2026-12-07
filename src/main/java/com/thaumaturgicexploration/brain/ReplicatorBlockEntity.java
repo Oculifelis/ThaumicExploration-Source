@@ -119,7 +119,8 @@ public class ReplicatorBlockEntity extends BlockEntity {
     }
 
     void start() {
-        if (state == State.CRAFTING || template.isEmpty() || made >= template.getMaxStackSize()) {
+        if (state == State.CRAFTING || template.isEmpty() || made >= template.getMaxStackSize()
+                || AspectIndexAccess.of(template.copyWithCount(1)).isEmpty()) {
             return;
         }
         enter(State.CRAFTING);

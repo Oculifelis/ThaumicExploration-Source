@@ -75,7 +75,7 @@ public final class RodBehaviour {
         int threshold = (int) (max * balance.threshold());
         List<ResourceKey<IAspect>> low = new ArrayList<>();
         for (ResourceKey<IAspect> aspect : balance.aspects()) {
-            if (vis.amount(aspect) <= threshold) {
+            if (vis.amount(aspect) < threshold) {
                 low.add(aspect);
             }
         }
@@ -96,7 +96,7 @@ public final class RodBehaviour {
             return;
         }
         for (ResourceKey<IAspect> aspect : low) {
-            next = next.with(aspect, Math.min(max, next.amount(aspect) + share));
+            next = next.with(aspect, Math.min(threshold, next.amount(aspect) + share));
         }
         WandVisHelper.writeCharge(wand, next);
     }

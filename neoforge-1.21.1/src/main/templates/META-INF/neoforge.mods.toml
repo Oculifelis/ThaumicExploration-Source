@@ -1,6 +1,7 @@
 modLoader="javafml"
 loaderVersion="[4,)"
 license="${mod_license}"
+issueTrackerURL="https://github.com/Oculifelis/ThaumicExploration-Source/issues"
 
 [[mods]]
 modId="${mod_id}"
@@ -46,5 +47,11 @@ config="${mod_id}.mixins.json"
     modId="fundamentum"
     type="required"
     versionRange="[2.0.0,)"
+    ordering="AFTER"
+    side="BOTH"
+[[dependencies.${mod_id}]]
+    modId="curios"
+    type="required"
+    versionRange="[0,)"
     ordering="AFTER"
     side="BOTH"

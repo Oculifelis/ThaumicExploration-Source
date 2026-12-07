@@ -60,7 +60,7 @@ public final class BootEvents {
             return;
         }
         Vec3 look = player.getLookAngle();
-        double up = Math.max(look.y, Math.abs(look.x + look.z));
+        double up = Math.max(look.y, Math.hypot(look.x, look.z));
         player.setDeltaMovement(player.getDeltaMovement().add(look.x * fx.dash() * 4, up * fx.dash() / 1.5, look.z * fx.dash() * 4));
         player.hurtMarked = true;
     }
@@ -71,15 +71,21 @@ public final class BootEvents {
         BootEffects fx = effects(player.getItemBySlot(EquipmentSlot.FEET));
         if (fx == null) {
             state.reset();
+            state.runTicks = 0;
             ramp(player, 0);
             return;
         }
         if (fx.smash()) {
             smash(player, state);
+        } else {
+            state.reset();
         }
         if (fx.rampMax() > 0) {
-            state.runTicks = player.isSprinting() && player.onGround() ? state.runTicks + 1 : 0;
+            state.runTicks = player.isSprinting() ? state.runTicks + 1 : 0;
             ramp(player, Math.min(fx.rampMax(), state.runTicks / 20f * fx.rampPerSecond()));
+        } else {
+            state.runTicks = 0;
+            ramp(player, 0);
         }
         if (fx.frostWalk() > 0 && !player.level().isClientSide() && player.onGround()) {
             freeze(player.level(), player.blockPosition(), fx.frostWalk(), player);

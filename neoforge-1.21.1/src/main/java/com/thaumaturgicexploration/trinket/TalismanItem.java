@@ -51,9 +51,12 @@ public class TalismanItem extends Item {
         if (!(owner instanceof Player player) || settings == null || player.tickCount % settings.interval() != 0) {
             return;
         }
-        int points = absorb(stack, player, level, points(stack), settings.capacity());
+        int before = points(stack);
+        int points = absorb(stack, player, level, before, settings.capacity());
         points = feed(player, points);
-        stack.set(TXRegistry.NOURISHMENT.get(), points);
+        if (points != before) {
+            stack.set(TXRegistry.NOURISHMENT.get(), points);
+        }
     }
 
     /** Eats one food from the hotbar per tick of the talisman, if there is room for it. */
@@ -91,7 +94,7 @@ public class TalismanItem extends Item {
             points -= hunger;
         }
         float saturation = Math.min(points, food.getFoodLevel() - food.getSaturationLevel());
-        if (saturation > 0) {
+        if (saturation >= 0.5f) {
             food.setSaturation(food.getSaturationLevel() + saturation);
             points -= Math.round(saturation);
         }

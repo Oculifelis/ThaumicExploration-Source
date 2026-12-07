@@ -88,7 +88,7 @@ public final class SoulBrazierBlockEntity extends BlockEntity implements IEssent
                 return;
             }
             owner = player.getUUID();
-            warp.reduce(WarpType.PERMANENT, permanent);
+            WarpHelper.addWarp(player, -permanent, WarpType.PERMANENT);
             storedWarp += permanent;
             setActive(true);
             player.displayClientMessage(Component.translatable("block.thaumaturgicexploration.soul_brazier.stored", permanent), true);
@@ -110,6 +110,10 @@ public final class SoulBrazierBlockEntity extends BlockEntity implements IEssent
 
     /** Gives the stored warp back to the owner and goes out. */
     void returnWarp(ServerLevel level) {
+        returnWarp(level, false);
+    }
+
+    private void returnWarp(ServerLevel level, boolean removing) {
         if (owner != null && storedWarp > 0) {
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(owner);
             if (player != null) {
@@ -121,7 +125,12 @@ public final class SoulBrazierBlockEntity extends BlockEntity implements IEssent
         }
         storedWarp = 0;
         if (active) {
-            setActive(false);
+            if (removing) {
+                active = false;
+                BrazierTickets.force(level, worldPosition, false);
+            } else {
+                setActive(false);
+            }
         }
     }
 
@@ -163,6 +172,7 @@ public final class SoulBrazierBlockEntity extends BlockEntity implements IEssent
 
     private void refuel(ServerLevel level, Brazier b) {
         Holder<IAspect> aspect = aspect(level, b);
+        boolean dirty = false;
         if (vis < b.visCapacity()) {
             int want = Math.min(100, b.visCapacity() - vis);
             try (Transaction tx = Transaction.openRoot()) {
@@ -171,22 +181,34 @@ public final class SoulBrazierBlockEntity extends BlockEntity implements IEssent
                     got = Math.round(AuraHelper.drainVis(level, worldPosition, want / 100f, tx) * 100);
                 }
                 tx.commit();
-                vis += got;
+                if (got > 0) {
+                    vis += got;
+                    dirty = true;
+                }
             }
         }
         if (essentia < b.essentiaCapacity()) {
             IEssentiaTransport below = level.getCapability(EssentiaCapabilities.TRANSPORT, worldPosition.below(), Direction.UP);
             if (below != null && below.canOutputTo(Direction.UP) && below.getSuctionAmount(Direction.UP) < SUCTION) {
-                essentia += below.takeEssentia(aspect, 1, Direction.UP);
+                int took = below.takeEssentia(aspect, 1, Direction.UP);
+                if (took > 0) {
+                    essentia += took;
+                    dirty = true;
+                }
             }
         }
-        setChanged();
+        if (dirty) {
+            setChanged();
+        }
     }
 
     /** Warp released into the land: taint fibres creep in at a random spot around the brazier. */
     private void sicken(ServerLevel level, Brazier b) {
         int r = b.taintRadius();
         BlockPos at = worldPosition.offset(level.getRandom().nextInt(2 * r + 1) - r, 0, level.getRandom().nextInt(2 * r + 1) - r);
+        if (!level.isLoaded(at)) {
+            return;
+        }
         at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
         TaintApi.addEcologicalPressure(level, at, b.taintPressure());
         TaintApi.spreadFibres(level, at, false);
@@ -195,7 +217,7 @@ public final class SoulBrazierBlockEntity extends BlockEntity implements IEssent
     /** Called by the block when it is broken. */
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         if (level instanceof ServerLevel server) {
-            returnWarp(server);
+            returnWarp(server, true);
         }
     }
 

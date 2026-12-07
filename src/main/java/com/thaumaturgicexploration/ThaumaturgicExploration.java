@@ -40,6 +40,7 @@ public final class ThaumaturgicExploration {
         NeoForge.EVENT_BUS.addListener(BootEvents::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(TXCaps::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(TXTaint::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(TXTaint::onDamaged);
         NeoForge.EVENT_BUS.addListener(TXTaint::onEnderTeleport);
         NeoForge.EVENT_BUS.addListener(TXTaint::onEntityTick);
         NeoForge.EVENT_BUS.addListener(RodEvents::onDeath);

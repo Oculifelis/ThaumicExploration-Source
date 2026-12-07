@@ -49,7 +49,13 @@ public final class TXJadePlugin implements IWailaPlugin {
                 return;
             }
             String key = jar.key();
-            tooltip.add(Component.translatable("jade.thaumaturgicexploration.network", key.substring(key.indexOf('/') + 1)));
+            int slash = key.indexOf('/');
+            Component label = Component.translatable("color.minecraft." + (slash >= 0 ? key.substring(0, slash) : key));
+            String name = slash >= 0 ? key.substring(slash + 1) : "";
+            if (!name.isEmpty()) {
+                label = label.copy().append(" - ").append(name);
+            }
+            tooltip.add(Component.translatable("jade.thaumaturgicexploration.network", label));
             for (AspectInstance aspect : jar.shownContents().entries()) {
                 aspect.aspect().unwrapKey().ifPresent(k -> tooltip.add(Component.translatable("jade.thaumaturgicexploration.essentia",
                         Component.translatable("aspect." + k.location().getNamespace() + "." + k.location().getPath()), aspect.amount())));

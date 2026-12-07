@@ -34,9 +34,9 @@ repositories {
 
 dependencies {
     // Local copy, not committed (see libs/README.md).
-    implementation files('libs/thaumaturge-1.21.1-NeoForge-1.1.0.jar')
+    implementation files('libs/thaumaturge-1.21.1-NeoForge-1.1.1.jar')
     implementation "top.theillusivec4.curios:curios-neoforge:${curios_version}"
-    runtimeOnly files('libs/fundamentum-neoforge-2.0.0+1.21.1.jar')
+    runtimeOnly files('libs/fundamentum-1.21.1-2.3.0.jar')
     compileOnly 'org.jetbrains:annotations:24.1.0'
     runtimeOnly "maven.modrinth:lithostitched:${lithostitched_version}"
     // Optional integrations: compiled against, never bundled; their plugin classes load only when the mod is present.

@@ -71,11 +71,12 @@ public final class EverfullSpring {
 
     /** The urn never runs dry: keep Thaumaturge's 1000 mB tank brim full, so buckets, bottles and pipes always get water. */
     private static void topUp(BlockEntityEverfullUrn urn) {
-        int missing = BlockEntityEverfullUrn.CAPACITY - urn.waterAmount();
-        if (missing <= 0) {
+        if (urn.waterAmount() >= BlockEntityEverfullUrn.CAPACITY) {
             return;
         }
-        urn.getTank().fill(new FluidStack(Fluids.WATER, missing), IFluidHandler.FluidAction.EXECUTE);
+        // UrnTank overrides fill() to return 0 (output-only to external pipes), so write the tank directly.
+        urn.getTank().setFluid(new FluidStack(Fluids.WATER, BlockEntityEverfullUrn.CAPACITY));
+        urn.setChanged();
     }
 
     private static void douse(ServerLevel level, BlockPos pos, AABB box) {

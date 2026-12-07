@@ -20,8 +20,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /** Held-wand behaviour shared by every rod, driven by the rod's data map entries (none = does nothing). */
-final class RodBehaviour {
-    static void update(ItemStack wand, Player player) {
+public final class RodBehaviour {
+    public static void update(ItemStack wand, Player player) {
         if (player.level().isClientSide()) {
             return;
         }
@@ -75,7 +75,7 @@ final class RodBehaviour {
         int threshold = (int) (max * balance.threshold());
         List<ResourceKey<IAspect>> low = new ArrayList<>();
         for (ResourceKey<IAspect> aspect : balance.aspects()) {
-            if (vis.amount(aspect) <= threshold) {
+            if (vis.amount(aspect) < threshold) {
                 low.add(aspect);
             }
         }
@@ -96,7 +96,7 @@ final class RodBehaviour {
             return;
         }
         for (ResourceKey<IAspect> aspect : low) {
-            next = next.with(aspect, Math.min(max, next.amount(aspect) + share));
+            next = next.with(aspect, Math.min(threshold, next.amount(aspect) + share));
         }
         WandVisHelper.setAllVis(wand, next);
     }

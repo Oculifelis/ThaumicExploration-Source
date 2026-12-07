@@ -94,15 +94,15 @@ public class SoulCrucibleBlockEntity extends BlockEntity implements IEssentiaTra
         if (++crucible.drainTicks % settings.drainInterval() != 0) {
             return;
         }
-        if (mob.getHealth() <= 1) {
-            mob.hurtServer(server, level.damageSources().source(DAMAGE), Float.MAX_VALUE);
-            if (mob.isDeadOrDying()) {
-                crucible.harvest(mob.getType(), settings, level.getRandom());
-            }
+        float dmg = mob.getHealth() <= 1 ? Float.MAX_VALUE : settings.damage();
+        mob.hurtServer(server, level.damageSources().source(DAMAGE), dmg);
+        if (mob.isDeadOrDying()) {
+            crucible.harvest(mob.getType(), settings, level.getRandom());
             crucible.target = null;
             crucible.syncToClient();
-        } else {
-            mob.hurtServer(server, level.damageSources().source(DAMAGE), settings.damage());
+        } else if (dmg == Float.MAX_VALUE) {
+            crucible.target = null;
+            crucible.syncToClient();
         }
     }
 
@@ -161,10 +161,10 @@ public class SoulCrucibleBlockEntity extends BlockEntity implements IEssentiaTra
         }
     }
 
-    // Essentia transport: output only, to tubes on any side.
+    // Essentia transport: output only, to tubes on any side except the open top.
     @Override
     public boolean isConnectable(Direction side) {
-        return true;
+        return side != Direction.UP;
     }
 
     @Override
@@ -174,7 +174,7 @@ public class SoulCrucibleBlockEntity extends BlockEntity implements IEssentiaTra
 
     @Override
     public boolean canOutputTo(Direction side) {
-        return true;
+        return side != Direction.UP;
     }
 
     @Override

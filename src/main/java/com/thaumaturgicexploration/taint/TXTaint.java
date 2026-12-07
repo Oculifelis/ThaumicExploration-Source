@@ -27,6 +27,7 @@ import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -80,7 +81,7 @@ public final class TXTaint {
     }
 
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (!(event.getEntity() instanceof Player player) || !(player.level() instanceof ServerLevel level)) {
+        if (!(event.getEntity() instanceof Player player) || !(player.level() instanceof ServerLevel)) {
             return;
         }
         ItemStack ward = carried(player, s -> !s.isEmpty() && s.typeHolder().getData(TXDataMaps.WARD) != null);
@@ -90,8 +91,14 @@ public final class TXTaint {
             boolean warded = event.getSource().is(w.damageTypes()) || attacker != null && attacker.getType().builtInRegistryHolder().is(w.attackers());
             if (warded && player.getRandom().nextFloat() < w.chance()) {
                 event.setCanceled(true);
-                return;
             }
+        }
+    }
+
+    /** Fires only when damage actually lands (after invulnerability frames and shields), so hazards never spam minions. */
+    public static void onDamaged(LivingDamageEvent.Post event) {
+        if (event.getInflictedDamage() <= 0 || !(event.getEntity() instanceof Player player) || !(player.level() instanceof ServerLevel level)) {
+            return;
         }
         ItemStack ring = carried(player, s -> !s.isEmpty() && s.typeHolder().getData(TXDataMaps.HURT_SUMMON) != null);
         if (ring != null && player.onGround()) {
