@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "boots"
+    }
+  ],
   "category": "thaumaturgicexploration:exploration",
   "name": "research.thaumaturgicexploration.meteor_boots.title",
   "parents": [

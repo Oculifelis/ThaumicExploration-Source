@@ -1,9 +1,15 @@
 {
   "values": {
     "thaumaturgicexploration:necromancer_staff": {
+      "neoforge:conditions": [
+        {
+          "type": "thaumaturgicexploration:feature",
+          "feature": "wand_cores"
+        }
+      ],
       "effect": "minecraft:wither",
-      "duration": 60,
-      "amplifier": 1
+      "duration": 100,
+      "amplifier": 0
     }
   }
 }

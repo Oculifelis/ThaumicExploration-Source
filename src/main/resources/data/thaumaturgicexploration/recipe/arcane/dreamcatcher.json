@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "taint_charms"
+    }
+  ],
   "type": "thaumaturge:arcane_workbench_shaped",
   "crystals": [
     {

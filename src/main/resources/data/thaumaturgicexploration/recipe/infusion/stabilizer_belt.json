@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "trinkets"
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {

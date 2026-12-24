@@ -1,15 +1,16 @@
 package com.thaumaturgicexploration.seal;
 
 import com.mojang.serialization.MapCodec;
+import com.thaumaturgicexploration.TXRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.BlockGetter;
@@ -18,6 +19,8 @@ import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -61,11 +64,34 @@ public class BoundChestBlock extends BaseEntityBlock {
     }
 
     @Override
+    public <E extends BlockEntity> @Nullable BlockEntityTicker<E> getTicker(Level level, BlockState state, BlockEntityType<E> type) {
+        return createTickerHelper(type, TXRegistry.BOUND_CHEST_BE.get(), level.isClientSide() ? BoundChestBlockEntity::clientTick : BoundChestBlockEntity::serverTick);
+    }
+
+    /** The openers' own check, for a player who left without closing the chest. */
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (level.getBlockEntity(pos) instanceof BoundChestBlockEntity chest) {
+            chest.recheckOpeners();
+        }
+    }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    /** A comparator reads the shared slots, as it does a chest's. */
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction side) {
+        return level.getBlockEntity(pos) instanceof BoundChestBlockEntity chest
+                ? AbstractContainerMenu.getRedstoneSignalFromContainer(chest.network()) : 0;
+    }
+
+    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (level instanceof ServerLevel server && level.getBlockEntity(pos) instanceof BoundChestBlockEntity chest) {
-            var container = SealNetworks.get(server.getServer()).chest(chest.link().key());
+        if (level.getBlockEntity(pos) instanceof BoundChestBlockEntity chest && chest.network() instanceof SealNetworks.ChestNetwork container) {
             player.openMenu(new SimpleMenuProvider((id, inventory, p) -> ChestMenu.threeRows(id, inventory, new BoundChestView(container, chest)), Component.translatable("block.thaumaturgicexploration.bound_chest")));
-            level.playSound(null, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.5f, level.getRandom().nextFloat() * 0.1f + 0.9f);
         }
         return InteractionResult.SUCCESS;
     }

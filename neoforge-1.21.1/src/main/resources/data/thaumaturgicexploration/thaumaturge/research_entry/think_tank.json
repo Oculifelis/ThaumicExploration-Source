@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "think_tank"
+    }
+  ],
   "category": "thaumaturgicexploration:exploration",
   "name": "research.thaumaturgicexploration.think_tank.title",
   "parents": [

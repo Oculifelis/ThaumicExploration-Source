@@ -1,5 +1,6 @@
 package com.thaumaturgicexploration.brain;
 
+import com.leclowndu93150.thaumaturge.registry.TTSounds;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import com.thaumaturgicexploration.TXDataMaps;
@@ -9,8 +10,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import com.thaumaturgicexploration.util.ValueInput;
@@ -26,6 +29,14 @@ import org.jetbrains.annotations.Nullable;
 public class ThinkTankBlockEntity extends BlockEntity {
     private final Slots slots = new Slots();
     private int progress;
+
+    // The brains and the books round the jar, client side.
+    private static final int WARM_TICKS = 40;
+    private int warm;
+    private int lastWarm;
+    private int turn;
+    private boolean wide;
+    private int sigh = 30;
 
     public ThinkTankBlockEntity(BlockPos pos, BlockState state) {
         super(TXRegistry.THINK_TANK_BE.get(), pos, state);
@@ -73,7 +84,7 @@ public class ThinkTankBlockEntity extends BlockEntity {
         slots.setStackInSlot(index, stack);
     }
 
-    /** It only thinks on a bookshelf (the think_tank_base block tag) with a clear 3x3x3 space around it. */
+    /** It only thinks on a bookshelf (the think_tank_base block tag) with a clear 3x3x3 space around it (adjacent hoppers allowed). */
     public boolean canThink(Level level, BlockPos pos) {
         if (!level.getBlockState(pos.below()).is(ThinkTankBlock.BASE)) {
             return false;
@@ -83,11 +94,61 @@ public class ThinkTankBlockEntity extends BlockEntity {
                 continue;
             }
             BlockState state = level.getBlockState(p);
-            if (!state.isAir() && !state.canBeReplaced()) {
-                return false;
+            if (state.isAir() || state.canBeReplaced()) {
+                continue;
+            }
+            if (state.getBlock() instanceof HopperBlock && p.distManhattan(pos) == 1) {
+                continue;
+            }
+            return false;
+        }
+        return true;
+    }
+
+    /** Warms up over two seconds while it reads and cools down after, turning all the while, as in the original. */
+    public static void clientTick(Level level, BlockPos pos, BlockState state, ThinkTankBlockEntity tank) {
+        tank.lastWarm = tank.warm;
+        tank.warm = Mth.clamp(tank.warm + (state.getValue(ThinkTankBlock.LIT) ? 1 : -1), 0, WARM_TICKS);
+        if (tank.warm > 0) {
+            if (tank.turn++ % 20 == 0 || tank.lastWarm == 0) {
+                tank.wide = roomForBooks(level, pos);
+            }
+        }
+        if (--tank.sigh <= 0) {
+            tank.sigh = 20;
+            if (level.getNearestPlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 6, false) != null) {
+                level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, TTSounds.BRAIN.get(), SoundSource.BLOCKS, 0.15f,
+                        0.8f + level.getRandom().nextFloat() * 0.4f, false);
+                tank.sigh = 100 + level.getRandom().nextInt(500);
+            }
+        }
+    }
+
+    /** With two clear blocks on every side the books take a wider ring. */
+    private static boolean roomForBooks(Level level, BlockPos pos) {
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-2, -1, -2), pos.offset(2, 1, 2))) {
+            if (Math.abs(p.getX() - pos.getX()) > 1 || Math.abs(p.getZ() - pos.getZ()) > 1) {
+                BlockState there = level.getBlockState(p);
+                if (!there.isAir() && !there.canBeReplaced()) {
+                    return false;
+                }
             }
         }
         return true;
+    }
+
+    /** 0 when still, 1 when fully at work. */
+    public float warmth(float partialTick) {
+        return Mth.lerp(partialTick, lastWarm, warm) / WARM_TICKS;
+    }
+
+    /** Ticks spent turning; it stands still while cold. */
+    public float turned(float partialTick) {
+        return warm > 0 ? turn - 1 + partialTick : turn;
+    }
+
+    public boolean wideRing() {
+        return wide;
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, ThinkTankBlockEntity tank) {
@@ -105,7 +166,7 @@ public class ThinkTankBlockEntity extends BlockEntity {
             return;
         }
         tank.progress = 0;
-        int made = roll(recipe, level.getRandom().nextFloat());
+        int made = Math.min(roll(recipe, level.getRandom().nextFloat()), recipe.result().getDefaultMaxStackSize());
         if (made > 0) {
             ItemStack out = tank.stackIn(1);
             tank.setStack(1, out.isEmpty() ? new ItemStack(recipe.result(), made) : out.copyWithCount(out.getCount() + made));

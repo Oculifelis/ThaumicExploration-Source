@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "soul_brazier"
+    }
+  ],
   "category": "thaumaturgicexploration:exploration",
   "name": "research.thaumaturgicexploration.soul_brazier.title",
   "parents": [

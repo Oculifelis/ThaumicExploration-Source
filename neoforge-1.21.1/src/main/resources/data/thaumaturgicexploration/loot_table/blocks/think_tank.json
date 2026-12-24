@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "think_tank"
+    }
+  ],
   "type": "minecraft:block",
   "pools": [
     {

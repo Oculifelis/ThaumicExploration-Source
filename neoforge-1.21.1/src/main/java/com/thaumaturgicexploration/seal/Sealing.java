@@ -15,14 +15,17 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.ChestType;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * What the binding seals do to the blocks they are used on. Which blocks take a seal is data: the sealable_chests
@@ -39,6 +42,11 @@ public final class Sealing {
     public static boolean isSealableJar(Level level, BlockPos pos, BlockState state) {
         return state.is(SEALABLE_JARS) && level.getBlockEntity(pos) instanceof AbstractBlockEntityJar jar
                 && jar.amount() == 0 && jar.aspectFilterKey() == null;
+    }
+
+    /** A chest locked with a key the player does not hold cannot be sealed: that would hand them what is inside. */
+    static boolean mayOpen(ServerLevel level, BlockPos pos, @Nullable Player player) {
+        return player == null || !(level.getBlockEntity(pos) instanceof BaseContainerBlockEntity chest) || chest.canOpen(player);
     }
 
     /** Turns a chest into a bound chest on the given network; its contents join the network, any overflow drops. */

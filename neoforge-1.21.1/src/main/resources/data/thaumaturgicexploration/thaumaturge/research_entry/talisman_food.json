@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "talisman"
+    }
+  ],
   "category": "thaumaturgicexploration:exploration",
   "name": "research.thaumaturgicexploration.talisman_food.title",
   "parents": [

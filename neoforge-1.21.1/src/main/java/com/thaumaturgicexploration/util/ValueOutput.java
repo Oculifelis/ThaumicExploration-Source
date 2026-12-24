@@ -1,5 +1,6 @@
 package com.thaumaturgicexploration.util;
 
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -7,9 +8,12 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
 import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
 
 /** Small writer over a CompoundTag, keeping block entity save code the same on both game versions. */
 public final class ValueOutput {
+    private static final Logger LOG = LogUtils.getLogger();
+
     private final CompoundTag tag;
     private final RegistryOps<Tag> ops;
 
@@ -19,7 +23,8 @@ public final class ValueOutput {
     }
 
     public <T> void store(String key, Codec<T> codec, T value) {
-        codec.encodeStart(ops, value).result().ifPresent(t -> tag.put(key, t));
+        codec.encodeStart(ops, value).resultOrPartial(e -> LOG.error("Could not save all of '{}': {}", key, e))
+                .ifPresent(t -> tag.put(key, t));
     }
 
     public <T> void storeNullable(String key, Codec<T> codec, @Nullable T value) {

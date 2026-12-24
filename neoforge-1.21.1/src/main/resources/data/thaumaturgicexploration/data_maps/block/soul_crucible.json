@@ -1,6 +1,12 @@
 {
   "values": {
     "thaumaturgicexploration:soul_crucible": {
+      "neoforge:conditions": [
+        {
+          "type": "thaumaturgicexploration:feature",
+          "feature": "soul_crucible"
+        }
+      ],
       "range": 5,
       "drain_interval": 10,
       "damage": 1.0,

@@ -1,6 +1,12 @@
 {
   "values": {
     "thaumaturgicexploration:gauntlet_sojourner": {
+      "neoforge:conditions": [
+        {
+          "type": "thaumaturgicexploration:feature",
+          "feature": "sojourner_caps"
+        }
+      ],
       "source": "aura",
       "interval": 20,
       "centivis": 100,
@@ -14,6 +20,12 @@
       ]
     },
     "thaumaturgicexploration:gauntlet_mechanist": {
+      "neoforge:conditions": [
+        {
+          "type": "thaumaturgicexploration:feature",
+          "feature": "mechanist_caps"
+        }
+      ],
       "source": "relay",
       "interval": 20,
       "centivis": 100,

@@ -2,7 +2,13 @@
   "replace": false,
   "values": [
     "thaumaturge:everfull_urn",
-    "thaumaturgicexploration:everburn_urn",
-    "thaumaturgicexploration:trash_jar"
+    {
+      "id": "thaumaturgicexploration:everburn_urn",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:trash_jar",
+      "required": false
+    }
   ]
 }

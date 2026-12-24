@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "replicator"
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {

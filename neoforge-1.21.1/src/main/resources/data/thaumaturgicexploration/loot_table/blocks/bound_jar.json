@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "binding_seals"
+    }
+  ],
   "type": "minecraft:block",
   "pools": [
     {
@@ -23,7 +29,7 @@
           "children": [
             {
               "type": "minecraft:item",
-              "name": "thaumaturgicexploration:jar_seal_white",
+              "name": "thaumaturgicexploration:blank_seal_white",
               "conditions": [
                 {
                   "condition": "minecraft:block_state_property",
@@ -32,20 +38,11 @@
                     "color": "white"
                   }
                 }
-              ],
-              "functions": [
-                {
-                  "function": "minecraft:copy_components",
-                  "source": "block_entity",
-                  "include": [
-                    "minecraft:custom_name"
-                  ]
-                }
               ]
             },
             {
               "type": "minecraft:item",
-              "name": "thaumaturgicexploration:jar_seal_orange",
+              "name": "thaumaturgicexploration:blank_seal_orange",
               "conditions": [
                 {
                   "condition": "minecraft:block_state_property",
@@ -54,20 +51,11 @@
                     "color": "orange"
                   }
                 }
-              ],
-              "functions": [
-                {
-                  "function": "minecraft:copy_components",
-                  "source": "block_entity",
-                  "include": [
-                    "minecraft:custom_name"
-                  ]
-                }
               ]
             },
             {
               "type": "minecraft:item",
-              "name": "thaumaturgicexploration:jar_seal_magenta",
+              "name": "thaumaturgicexploration:blank_seal_magenta",
               "conditions": [
                 {
                   "condition": "minecraft:block_state_property",
@@ -76,20 +64,11 @@
                     "color": "magenta"
                   }
                 }
-              ],
-              "functions": [
-                {
-                  "function": "minecraft:copy_components",
-                  "source": "block_entity",
-                  "include": [
-                    "minecraft:custom_name"
-                  ]
-                }
               ]
             },
             {
               "type": "minecraft:item",
-              "name": "thaumaturgicexploration:jar_seal_light_blue",
+              "name": "thaumaturgicexploration:blank_seal_light_blue",
               "conditions": [
                 {
                   "condition": "minecraft:block_state_property",
@@ -98,20 +77,11 @@
                     "color": "light_blue"
                   }
                 }
-              ],
-              "functions": [
-                {
-                  "function": "minecraft:copy_components",
-                  "source": "block_entity",
-                  "include": [
-                    "minecraft:custom_name"
-                  ]
-                }
               ]
             },
             {
               "type": "minecraft:item",
-              "name": "thaumaturgicexploration:jar_seal_yellow",
+              "name": "thaumaturgicexploration:blank_seal_yellow",
               "conditions": [
                 {
                   "condition": "minecraft:block_state_property",
@@ -120,20 +90,11 @@
                     "color": "yellow"
                   }
                 }
-              ],
-              "functions": [
-                {
-                  "function": "minecraft:copy_components",
-                  "source": "block_entity",
-                  "include": [
-                    "minecraft:custom_name"
-                  ]
-                }
               ]
             },
             {
               "type": "minecraft:item",
-              "name": "thaumaturgicexploration:jar_seal_lime",
+              "name": "thaumaturgicexploration:blank_seal_lime",
               "conditions": [
                 {
                   "condition": "minecraft:block_state_property",
@@ -142,20 +103,11 @@
                     "color": "lime"
                   }
                 }
-              ],
-              "functions": [
-                {
-                  "function": "minecraft:copy_components",
-                  "source": "block_entity",
-                  "include": [
-                    "minecraft:custom_name"
-                  ]
-                }
               ]
             },
             {
               "type": "minecraft:item",
-              "name": "thaumaturgicexploration:jar_seal_pink",
+              "name": "thaumaturgicexploration:blank_seal_pink",
               "conditions": [
                 {
                   "condition": "minecraft:block_state_property",
@@ -164,20 +116,11 @@
                     "color": "pink"
                   }
                 }
-              ],
-              "functions": [
-                {
-                  "function": "minecraft:copy_components",
-                  "source": "block_entity",
-                  "include": [
-                    "minecraft:custom_name"
-                  ]
-                }
               ]
             },
             {
               "type": "minecraft:item",
-              "name": "thaumaturgicexploration:jar_seal_gray",
+              "name": "thaumaturgicexploration:blank_seal_gray",
               "conditions": [
                 {
                   "condition": "minecraft:block_state_property",
@@ -186,20 +129,11 @@
                     "color": "gray"
                   }
                 }
-              ],
-              "functions": [
-                {
-                  "function": "minecraft:copy_components",
-                  "source": "block_entity",
-                  "include": [
-                    "minecraft:custom_name"
-                  ]
-                }
               ]
             },
             {
               "type": "minecraft:item",
-              "name": "thaumaturgicexploration:jar_seal_light_gray",
+              "name": "thaumaturgicexploration:blank_seal_light_gray",
               "conditions": [
                 {
                   "condition": "minecraft:block_state_property",
@@ -208,20 +142,11 @@
                     "color": "light_gray"
                   }
                 }
-              ],
-              "functions": [
-                {
-                  "function": "minecraft:copy_components",
-                  "source": "block_entity",
-                  "include": [
-                    "minecraft:custom_name"
-                  ]
-                }
               ]
             },
             {
               "type": "minecraft:item",
-              "name": "thaumaturgicexploration:jar_seal_cyan",
+              "name": "thaumaturgicexploration:blank_seal_cyan",
               "conditions": [
                 {
                   "condition": "minecraft:block_state_property",
@@ -230,20 +155,11 @@
                     "color": "cyan"
                   }
                 }
-              ],
-              "functions": [
-                {
-                  "function": "minecraft:copy_components",
-                  "source": "block_entity",
-                  "include": [
-                    "minecraft:custom_name"
-                  ]
-                }
               ]
             },
             {
               "type": "minecraft:item",
-              "name": "thaumaturgicexploration:jar_seal_purple",
+              "name": "thaumaturgicexploration:blank_seal_purple",
               "conditions": [
                 {
                   "condition": "minecraft:block_state_property",
@@ -252,20 +168,11 @@
                     "color": "purple"
                   }
                 }
-              ],
-              "functions": [
-                {
-                  "function": "minecraft:copy_components",
-                  "source": "block_entity",
-                  "include": [
-                    "minecraft:custom_name"
-                  ]
-                }
               ]
             },
             {
               "type": "minecraft:item",
-              "name": "thaumaturgicexploration:jar_seal_blue",
+              "name": "thaumaturgicexploration:blank_seal_blue",
               "conditions": [
                 {
                   "condition": "minecraft:block_state_property",
@@ -274,20 +181,11 @@
                     "color": "blue"
                   }
                 }
-              ],
-              "functions": [
-                {
-                  "function": "minecraft:copy_components",
-                  "source": "block_entity",
-                  "include": [
-                    "minecraft:custom_name"
-                  ]
-                }
               ]
             },
             {
               "type": "minecraft:item",
-              "name": "thaumaturgicexploration:jar_seal_brown",
+              "name": "thaumaturgicexploration:blank_seal_brown",
               "conditions": [
                 {
                   "condition": "minecraft:block_state_property",
@@ -296,20 +194,11 @@
                     "color": "brown"
                   }
                 }
-              ],
-              "functions": [
-                {
-                  "function": "minecraft:copy_components",
-                  "source": "block_entity",
-                  "include": [
-                    "minecraft:custom_name"
-                  ]
-                }
               ]
             },
             {
               "type": "minecraft:item",
-              "name": "thaumaturgicexploration:jar_seal_green",
+              "name": "thaumaturgicexploration:blank_seal_green",
               "conditions": [
                 {
                   "condition": "minecraft:block_state_property",
@@ -318,20 +207,11 @@
                     "color": "green"
                   }
                 }
-              ],
-              "functions": [
-                {
-                  "function": "minecraft:copy_components",
-                  "source": "block_entity",
-                  "include": [
-                    "minecraft:custom_name"
-                  ]
-                }
               ]
             },
             {
               "type": "minecraft:item",
-              "name": "thaumaturgicexploration:jar_seal_red",
+              "name": "thaumaturgicexploration:blank_seal_red",
               "conditions": [
                 {
                   "condition": "minecraft:block_state_property",
@@ -340,20 +220,11 @@
                     "color": "red"
                   }
                 }
-              ],
-              "functions": [
-                {
-                  "function": "minecraft:copy_components",
-                  "source": "block_entity",
-                  "include": [
-                    "minecraft:custom_name"
-                  ]
-                }
               ]
             },
             {
               "type": "minecraft:item",
-              "name": "thaumaturgicexploration:jar_seal_black",
+              "name": "thaumaturgicexploration:blank_seal_black",
               "conditions": [
                 {
                   "condition": "minecraft:block_state_property",
@@ -361,15 +232,6 @@
                   "properties": {
                     "color": "black"
                   }
-                }
-              ],
-              "functions": [
-                {
-                  "function": "minecraft:copy_components",
-                  "source": "block_entity",
-                  "include": [
-                    "minecraft:custom_name"
-                  ]
                 }
               ]
             }

@@ -41,7 +41,7 @@ public final class TXDataMaps {
     }
 
     /**
-     * Transmutative core: when any listed aspect is at or under {@code threshold} of capacity, vis above the threshold in
+     * Transmutative core: when any listed aspect falls below {@code threshold} of capacity, vis above the threshold in
      * the others is shared out among the low ones. {@code efficiency} is the fraction that survives the transfer.
      */
     public record VisBalance(int interval, float threshold, float efficiency, List<ResourceKey<IAspect>> aspects) {
@@ -90,7 +90,7 @@ public final class TXDataMaps {
         public record Outcome(float chance, int count) {
             public static final Codec<Outcome> CODEC = RecordCodecBuilder.create(i -> i.group(
                     Codec.floatRange(0, 1).fieldOf("chance").forGetter(Outcome::chance),
-                    ExtraCodecs.POSITIVE_INT.fieldOf("count").forGetter(Outcome::count)
+                    Codec.intRange(1, 64).fieldOf("count").forGetter(Outcome::count)
             ).apply(i, Outcome::new));
         }
 
@@ -104,7 +104,7 @@ public final class TXDataMaps {
     /** Thaumic Replicator: how far it looks for essentia, ticks per point drawn, and ticks to form the copy. */
     public record Replicator(int range, int essentiaInterval, int finishTicks) {
         public static final Codec<Replicator> CODEC = RecordCodecBuilder.create(i -> i.group(
-                ExtraCodecs.POSITIVE_INT.fieldOf("range").forGetter(Replicator::range),
+                Codec.intRange(1, 64).fieldOf("range").forGetter(Replicator::range),
                 ExtraCodecs.POSITIVE_INT.fieldOf("essentia_interval").forGetter(Replicator::essentiaInterval),
                 ExtraCodecs.POSITIVE_INT.fieldOf("finish_ticks").forGetter(Replicator::finishTicks)
         ).apply(i, Replicator::new));
@@ -116,7 +116,7 @@ public final class TXDataMaps {
      */
     public record SoulCrucible(int range, int drainInterval, float damage, float keepChance, float splitChance, float fluxPerPoint) {
         public static final Codec<SoulCrucible> CODEC = RecordCodecBuilder.create(i -> i.group(
-                ExtraCodecs.POSITIVE_INT.fieldOf("range").forGetter(SoulCrucible::range),
+                Codec.intRange(1, 32).fieldOf("range").forGetter(SoulCrucible::range),
                 ExtraCodecs.POSITIVE_INT.fieldOf("drain_interval").forGetter(SoulCrucible::drainInterval),
                 ExtraCodecs.POSITIVE_FLOAT.fieldOf("damage").forGetter(SoulCrucible::damage),
                 Codec.floatRange(0, 1).fieldOf("keep_chance").forGetter(SoulCrucible::keepChance),
@@ -163,18 +163,42 @@ public final class TXDataMaps {
         ).apply(i, WornAttribute::new));
     }
 
+    /** A dive of at least {@code ticks} bursts with this explosion power; the longest one reached counts. */
+    public record SmashLevel(int ticks, float power) {
+        public static final Codec<SmashLevel> CODEC = RecordCodecBuilder.create(i -> i.group(
+                ExtraCodecs.POSITIVE_INT.fieldOf("ticks").forGetter(SmashLevel::ticks),
+                Codec.floatRange(0, 10).fieldOf("power").forGetter(SmashLevel::power)
+        ).apply(i, SmashLevel::new));
+        /** The original's three. */
+        static final List<SmashLevel> DEFAULT = List.of(new SmashLevel(6, 1), new SmashLevel(11, 2), new SmashLevel(16, 3));
+    }
+
     /**
-     * What worn boots do: a crouch-jump dash (0 = none), the midair crouch slam, frost-walking radius (0 = none),
-     * and a sprint speed that builds by {@code ramp_per_second} up to {@code ramp_max}.
+     * What worn boots do: a crouch-jump dash (0 = none), the midair crouch slam and how hard it lands, frost-walking
+     * radius (0 = none), and a speed that builds by {@code ramp_per_second} up to {@code ramp_max} while moving.
      */
-    public record BootEffects(float dash, boolean smash, int frostWalk, float rampPerSecond, float rampMax) {
+    public record BootEffects(float dash, boolean smash, List<SmashLevel> smashLevels, int frostWalk, float rampPerSecond, float rampMax) {
         public static final Codec<BootEffects> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.floatRange(0, 4).optionalFieldOf("dash", 0f).forGetter(BootEffects::dash),
                 Codec.BOOL.optionalFieldOf("smash", false).forGetter(BootEffects::smash),
+                SmashLevel.CODEC.listOf().optionalFieldOf("smash_levels", SmashLevel.DEFAULT).forGetter(BootEffects::smashLevels),
                 Codec.intRange(0, 8).optionalFieldOf("frost_walk", 0).forGetter(BootEffects::frostWalk),
                 Codec.floatRange(0, 4).optionalFieldOf("ramp_per_second", 0f).forGetter(BootEffects::rampPerSecond),
                 Codec.floatRange(0, 4).optionalFieldOf("ramp_max", 0f).forGetter(BootEffects::rampMax)
         ).apply(i, BootEffects::new));
+
+        /** The burst of a dive this long, 0 for none. */
+        public float smashPower(int ticks) {
+            float power = 0;
+            int reached = 0;
+            for (SmashLevel level : smashLevels) {
+                if (ticks >= level.ticks() && level.ticks() > reached) {
+                    reached = level.ticks();
+                    power = level.power();
+                }
+            }
+            return power;
+        }
     }
 
     /** A charm that turns aside, with this chance, damage of these types or from these attackers. */
@@ -250,7 +274,8 @@ public final class TXDataMaps {
             DataMapType.builder(ThaumaturgicExploration.id("think_tank"), Registries.ITEM, ThinkTankInput.CODEC)
                     .synced(ThinkTankInput.CODEC, false).build();
     public static final DataMapType<Block, Replicator> REPLICATOR =
-            DataMapType.builder(ThaumaturgicExploration.id("replicator"), Registries.BLOCK, Replicator.CODEC).build();
+            DataMapType.builder(ThaumaturgicExploration.id("replicator"), Registries.BLOCK, Replicator.CODEC)
+                    .synced(Replicator.CODEC, false).build(); // the client times the forming copy
     public static final DataMapType<Block, SoulCrucible> SOUL_CRUCIBLE =
             DataMapType.builder(ThaumaturgicExploration.id("soul_crucible"), Registries.BLOCK, SoulCrucible.CODEC).build();
 
@@ -293,8 +318,8 @@ public final class TXDataMaps {
     public record UrnSpring(int range, int yRange, int interval, int mbPerPush, int cauldronPushes, boolean needsAirAbove,
                             boolean extinguish, boolean fountain) {
         public static final Codec<UrnSpring> CODEC = RecordCodecBuilder.create(i -> i.group(
-                ExtraCodecs.NON_NEGATIVE_INT.fieldOf("range").forGetter(UrnSpring::range),
-                ExtraCodecs.NON_NEGATIVE_INT.fieldOf("y_range").forGetter(UrnSpring::yRange),
+                Codec.intRange(0, 16).fieldOf("range").forGetter(UrnSpring::range),
+                Codec.intRange(0, 16).fieldOf("y_range").forGetter(UrnSpring::yRange),
                 ExtraCodecs.POSITIVE_INT.fieldOf("interval").forGetter(UrnSpring::interval),
                 ExtraCodecs.POSITIVE_INT.fieldOf("mb_per_push").forGetter(UrnSpring::mbPerPush),
                 ExtraCodecs.POSITIVE_INT.optionalFieldOf("cauldron_pushes", 4).forGetter(UrnSpring::cauldronPushes),

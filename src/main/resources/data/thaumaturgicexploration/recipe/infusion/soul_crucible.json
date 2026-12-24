@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "soul_crucible"
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {

@@ -1,12 +1,20 @@
 {
   "values": {
-    "thaumaturgicexploration:stabilizer_belt": [
-      {
-        "attribute": "minecraft:knockback_resistance",
-        "id": "thaumaturgicexploration:stabilizer_belt",
-        "amount": 1.0,
-        "operation": "add_value"
-      }
-    ]
+    "thaumaturgicexploration:stabilizer_belt": {
+      "neoforge:conditions": [
+        {
+          "type": "thaumaturgicexploration:feature",
+          "feature": "trinkets"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "attribute": "minecraft:knockback_resistance",
+          "id": "thaumaturgicexploration:stabilizer_belt",
+          "amount": 1.0,
+          "operation": "add_value"
+        }
+      ]
+    }
   }
 }

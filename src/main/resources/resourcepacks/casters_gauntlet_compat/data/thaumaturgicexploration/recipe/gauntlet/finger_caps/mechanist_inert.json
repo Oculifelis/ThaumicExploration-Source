@@ -6,6 +6,10 @@
         "type": "neoforge:tag_empty",
         "tag": "c:dusts/redstone"
       }
+    },
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "mechanist_caps"
     }
   ],
   "type": "thaumaturge:arcane_workbench_shaped",

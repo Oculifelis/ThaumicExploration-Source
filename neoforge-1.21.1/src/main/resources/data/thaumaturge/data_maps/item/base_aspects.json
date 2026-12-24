@@ -1,23 +1,31 @@
 {
   "replace": false,
   "values": {
-    "thaumaturgicexploration:linked_chest_seal": [
-      {
-        "aspect": "thaumaturge:vinculum",
-        "amount": 3
-      },
-      {
-        "aspect": "thaumaturge:alienis",
-        "amount": 2
-      },
-      {
-        "aspect": "thaumaturge:permutatio",
-        "amount": 2
-      },
-      {
-        "aspect": "thaumaturge:vacuos",
-        "amount": 1
-      }
-    ]
+    "thaumaturgicexploration:linked_chest_seal": {
+      "neoforge:conditions": [
+        {
+          "type": "thaumaturgicexploration:feature",
+          "feature": "binding_seals"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:vinculum",
+          "amount": 3
+        },
+        {
+          "aspect": "thaumaturge:alienis",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:permutatio",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:vacuos",
+          "amount": 1
+        }
+      ]
+    }
   }
 }

@@ -6,6 +6,10 @@
         "type": "neoforge:tag_empty",
         "tag": "c:gems/lapis"
       }
+    },
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "sojourner_caps"
     }
   ],
   "type": "thaumaturge:arcane_workbench_shaped",

@@ -9,6 +9,9 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -16,11 +19,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A tallow candle that hangs in midair: no support needed, no collision, lit forever, and like Thaumaturge's own
- * candles it steadies a nearby infusion. Adapted: the original bobbed through a special renderer; this one floats
- * still, halfway up its block.
+ * candles it steadies a nearby infusion. It drifts up and down ({@link FloatingCandleBlockEntity#drift}), so it is
+ * drawn by its block entity's renderer, not with the chunk.
  */
-public class FloatingCandleBlock extends Block implements IInfusionStabiliser {
-    private static final VoxelShape SHAPE = box(6, 4, 6, 10, 13, 10);
+public class FloatingCandleBlock extends Block implements EntityBlock, IInfusionStabiliser {
+    private static final VoxelShape SHAPE = box(6, 0, 6, 10, 16, 10);
     private final DyeColor color;
 
     public FloatingCandleBlock(DyeColor color, Properties properties) {
@@ -38,6 +41,16 @@ public class FloatingCandleBlock extends Block implements IInfusionStabiliser {
     }
 
     @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.INVISIBLE;
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new FloatingCandleBlockEntity(pos, state);
+    }
+
+    @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
@@ -49,7 +62,7 @@ public class FloatingCandleBlock extends Block implements IInfusionStabiliser {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        double x = pos.getX() + 0.5, y = pos.getY() + 0.86, z = pos.getZ() + 0.5;
+        double x = pos.getX() + 0.5, y = pos.getY() + 0.86 + FloatingCandleBlockEntity.drift(pos, FloatingCandleBlockEntity.time(level, 0)), z = pos.getZ() + 0.5;
         level.addParticle(ParticleTypes.SMALL_FLAME, x, y, z, 0, 0, 0);
         if (random.nextInt(4) == 0) {
             level.addParticle(ParticleTypes.SMOKE, x, y + 0.05, z, 0, 0, 0);

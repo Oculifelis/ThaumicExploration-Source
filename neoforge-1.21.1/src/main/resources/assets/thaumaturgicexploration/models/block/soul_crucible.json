@@ -1,4 +1,5 @@
 {
+  "render_type": "minecraft:cutout",
   "parent": "thaumaturge:block/crucible",
   "textures": {
     "particle": "thaumaturgicexploration:block/soul_crucible_side",

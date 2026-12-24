@@ -1,9 +1,21 @@
 {
   "replace": false,
   "values": [
-    "thaumaturgicexploration:everburn_urn",
-    "thaumaturgicexploration:replicator",
-    "thaumaturgicexploration:soul_crucible",
-    "thaumaturgicexploration:soul_brazier"
+    {
+      "id": "thaumaturgicexploration:everburn_urn",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:replicator",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:soul_crucible",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:soul_brazier",
+      "required": false
+    }
   ]
 }

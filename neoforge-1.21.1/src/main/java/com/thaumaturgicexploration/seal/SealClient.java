@@ -15,6 +15,9 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 public final class SealClient {
     @SubscribeEvent
     static void onClientSetup(FMLClientSetupEvent event) {
+        if (!TXRegistry.LINKED_CHEST_SEAL.isBound()) {
+            return;
+        }
         event.enqueueWork(() -> ItemProperties.register(TXRegistry.LINKED_CHEST_SEAL.get(), ThaumaturgicExploration.id("seal_color"),
                 (stack, level, entity, seed) -> {
                     DyeColor color = stack.get(DataComponents.BASE_COLOR);

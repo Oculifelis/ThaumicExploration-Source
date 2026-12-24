@@ -1,5 +1,6 @@
 package com.thaumaturgicexploration.compat.castersgauntlet;
 
+import com.thaumaturgicexploration.TXConfig;
 import com.thaumaturgicexploration.ThaumaturgicExploration;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
@@ -12,7 +13,8 @@ import net.neoforged.neoforge.event.AddPackFindersEvent;
 /**
  * Optional Caster's Gauntlet support. Nothing here touches Caster's Gauntlet classes unless that mod is loaded.
  * Its parts, recipes, research, models, textures and names live in the built-in pack
- * {@code resourcepacks/casters_gauntlet_compat}, which is only added when Caster's Gauntlet is present.
+ * {@code resourcepacks/casters_gauntlet_compat}, which is only added when Caster's Gauntlet is present and the
+ * casters_gauntlet switch is on. Each part also needs its own group (the caps groups, wand_cores for the inlay).
  */
 public final class GauntletCompat {
     public static final String CG = "casters_gauntlet";
@@ -21,7 +23,7 @@ public final class GauntletCompat {
     private GauntletCompat() {}
 
     public static void init(IEventBus modBus) {
-        if (!ModList.get().isLoaded(CG)) {
+        if (!ModList.get().isLoaded(CG) || !TXConfig.Group.CASTERS_GAUNTLET.on()) {
             return;
         }
         TXGauntletParts.register(modBus);

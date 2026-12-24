@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "baguette_core"
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {

@@ -1,12 +1,33 @@
 {
   "replace": false,
   "values": [
-    "thaumaturgicexploration:ring_aer",
-    "thaumaturgicexploration:ring_terra",
-    "thaumaturgicexploration:ring_ignis",
-    "thaumaturgicexploration:ring_aqua",
-    "thaumaturgicexploration:ring_ordo",
-    "thaumaturgicexploration:ring_perditio",
-    "thaumaturgicexploration:tentacle_ring"
+    {
+      "id": "thaumaturgicexploration:ring_aer",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:ring_terra",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:ring_ignis",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:ring_aqua",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:ring_ordo",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:ring_perditio",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:tentacle_ring",
+      "required": false
+    }
   ]
 }

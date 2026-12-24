@@ -26,6 +26,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
@@ -53,6 +54,9 @@ public class SoulCrucibleBlockEntity extends BlockEntity implements IEssentiaTra
     private float flux;
     private @Nullable UUID target;
     private int drainTicks;
+    // The liquid as drawn: the flux not yet let out. NaN until the first tick, so it does not rise when a chunk loads.
+    private float liquid = Float.NaN;
+    private float lastLiquid = Float.NaN;
 
     public SoulCrucibleBlockEntity(BlockPos pos, BlockState state) {
         super(TXRegistry.SOUL_CRUCIBLE_BE.get(), pos, state);
@@ -66,7 +70,26 @@ public class SoulCrucibleBlockEntity extends BlockEntity implements IEssentiaTra
         return getBlockState().getBlock().builtInRegistryHolder().getData(TXDataMaps.SOUL_CRUCIBLE);
     }
 
+    public static void clientTick(Level level, BlockPos pos, BlockState state, SoulCrucibleBlockEntity crucible) {
+        float target = Math.min(crucible.flux, 1);
+        crucible.lastLiquid = Float.isNaN(crucible.liquid) ? target : crucible.liquid;
+        crucible.liquid = crucible.lastLiquid + Mth.clamp(target - crucible.lastLiquid, -0.1f, 0.1f);
+    }
+
+    /** How full of flux it looks, 0 to 1. */
+    public float liquid(float partialTick) {
+        return Float.isNaN(liquid) ? 0 : Mth.lerp(partialTick, lastLiquid, liquid);
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, SoulCrucibleBlockEntity crucible) {
+        work(level, pos, crucible);
+        boolean draining = crucible.target != null;
+        if (state.getValue(SoulCrucibleBlock.LIT) != draining) {
+            level.setBlock(pos, state.setValue(SoulCrucibleBlock.LIT, draining), 2);
+        }
+    }
+
+    private static void work(Level level, BlockPos pos, SoulCrucibleBlockEntity crucible) {
         SoulCrucible settings = crucible.settings();
         if (settings == null || !(level instanceof ServerLevel server)) {
             return;
@@ -78,10 +101,10 @@ public class SoulCrucibleBlockEntity extends BlockEntity implements IEssentiaTra
         if (crucible.flux >= 1) {
             AuraHelper.polluteAura(level, pos.above(), 1, true);
             crucible.flux -= 1;
-            crucible.setChanged();
+            crucible.syncToClient();
         }
         LivingEntity mob = crucible.target == null ? null : server.getEntity(crucible.target) instanceof LivingEntity l ? l : null;
-        if (mob == null || !mob.isAlive() || mob.distanceToSqr(pos.getCenter()) > (double) settings.range() * settings.range()) {
+        if (mob == null || !mob.isAlive() || mob.isInvulnerable() || mob.distanceToSqr(pos.getCenter()) > (double) settings.range() * settings.range()) {
             crucible.target = null;
             if (level.getGameTime() % 5 == 0) {
                 crucible.findTarget(server, pos, settings.range());
@@ -117,7 +140,7 @@ public class SoulCrucibleBlockEntity extends BlockEntity implements IEssentiaTra
 
     private void findTarget(ServerLevel level, BlockPos pos, int range) {
         List<LivingEntity> mobs = level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(range),
-                e -> e.isAlive() && !(e instanceof Player) && !e.getType().builtInRegistryHolder().is(IMMUNE));
+                e -> e.isAlive() && !(e instanceof Player) && !e.isInvulnerable() && !e.getType().builtInRegistryHolder().is(IMMUNE));
         LivingEntity nearest = null;
         double best = (double) range * range;
         for (LivingEntity e : mobs) {
@@ -198,12 +221,18 @@ public class SoulCrucibleBlockEntity extends BlockEntity implements IEssentiaTra
 
     @Override
     public int takeEssentia(Holder<IAspect> aspect, int amount, Direction side) {
-        int got = Math.min(amount, contents.amountOf(aspect));
+        int got = side == Direction.UP ? 0 : Math.min(amount, contents.amountOf(aspect));
         if (got > 0) {
             contents = contents.reduce(aspect, got);
             syncToClient();
         }
-        return got;
+        return Math.max(got, 0);
+    }
+
+    /** Several aspects lie in it at once, so the rehearsal counts the one asked for. */
+    @Override
+    public int takeEssentia(Holder<IAspect> aspect, int amount, Direction side, boolean simulate) {
+        return simulate ? side == Direction.UP ? 0 : Math.max(0, Math.min(amount, contents.amountOf(aspect))) : takeEssentia(aspect, amount, side);
     }
 
     @Override
@@ -212,13 +241,26 @@ public class SoulCrucibleBlockEntity extends BlockEntity implements IEssentiaTra
     }
 
     @Override
-    public @Nullable Holder<IAspect> getEssentiaType(Direction side) {
-        return contents.isEmpty() ? null : contents.entries().getFirst().aspect();
+    public int spaceFor(Holder<IAspect> aspect, Direction side) {
+        return 0;
+    }
+
+    /**
+     * A different one each time it is asked, as in the original. A tube that wants one aspect skips a store offering
+     * another, so always naming the first would leave the rest stuck behind it.
+     */
+    @Override
+    public @Nullable Holder<IAspect> getEssentiaType(@Nullable Direction side) {
+        List<AspectInstance> held = contents.entries();
+        if (held.isEmpty()) {
+            return null;
+        }
+        return held.get(level == null ? 0 : level.getRandom().nextInt(held.size())).aspect();
     }
 
     @Override
-    public int getEssentiaAmount(Direction side) {
-        return contents.isEmpty() ? 0 : contents.entries().getFirst().amount();
+    public int getEssentiaAmount(@Nullable Direction side) {
+        return contents.totalAmount();
     }
 
     @Override

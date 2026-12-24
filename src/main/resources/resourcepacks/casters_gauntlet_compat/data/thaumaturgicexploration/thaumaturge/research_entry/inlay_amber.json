@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "wand_cores"
+    }
+  ],
   "category": "casters_gauntlet:casters_gauntlet",
   "name": "research.thaumaturgicexploration.inlay_amber.title",
   "parents": [

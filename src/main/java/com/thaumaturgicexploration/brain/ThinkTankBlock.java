@@ -5,13 +5,16 @@ import com.mojang.serialization.MapCodec;
 import com.thaumaturgicexploration.TXRegistry;
 import com.thaumaturgicexploration.ThaumaturgicExploration;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -61,7 +64,7 @@ public class ThinkTankBlock extends BaseEntityBlock {
 
     @Override
     public <E extends BlockEntity> @Nullable BlockEntityTicker<E> getTicker(Level level, BlockState state, BlockEntityType<E> type) {
-        return level.isClientSide() ? null : createTickerHelper(type, TXRegistry.THINK_TANK_BE.get(), ThinkTankBlockEntity::serverTick);
+        return createTickerHelper(type, TXRegistry.THINK_TANK_BE.get(), level.isClientSide() ? ThinkTankBlockEntity::clientTick : ThinkTankBlockEntity::serverTick);
     }
 
     @Override
@@ -96,6 +99,18 @@ public class ThinkTankBlock extends BaseEntityBlock {
             }
         }
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    /** A comparator reads the books and results, as the original's did. */
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction side) {
+        return level.getBlockEntity(pos) instanceof ThinkTankBlockEntity tank
+                ? AbstractContainerMenu.getRedstoneSignalFromContainer(new SimpleContainer(tank.stackIn(0), tank.stackIn(1))) : 0;
     }
 
     /** The brain glows and sheds enchanting glyphs while it reads. */

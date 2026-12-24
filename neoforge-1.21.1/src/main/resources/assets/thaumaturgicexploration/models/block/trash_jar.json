@@ -1,4 +1,5 @@
 {
+  "render_type": "minecraft:translucent",
   "credit": "Jar geometry from ArcanaEx by l-Luna (CC0 1.0), as used by Thaumaturge",
   "ambientocclusion": false,
   "textures": {

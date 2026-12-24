@@ -1,8 +1,10 @@
 package com.thaumaturgicexploration.brain;
 
+import com.leclowndu93150.thaumaturge.api.casters.IInteractWithCaster;
 import com.mojang.serialization.MapCodec;
 import com.thaumaturgicexploration.TXRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -25,10 +27,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Use a replicable block on it to set the template. A redstone pulse (or sneak-use with an empty hand) starts a copy;
- * use it empty-handed to take the copies, or, with none made, to cancel the copy or clear the template.
+ * Use a replicable block on it to set the template. A wand, a redstone pulse or sneak-use with an empty hand starts a
+ * copy; use it to take the copies, or, with none made and an empty hand, to cancel the copy or clear the template.
  */
-public class ReplicatorBlock extends BaseEntityBlock {
+public class ReplicatorBlock extends BaseEntityBlock implements IInteractWithCaster {
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
     public ReplicatorBlock(Properties properties) {
@@ -53,7 +55,7 @@ public class ReplicatorBlock extends BaseEntityBlock {
 
     @Override
     public <E extends BlockEntity> @Nullable BlockEntityTicker<E> getTicker(Level level, BlockState state, BlockEntityType<E> type) {
-        return level.isClientSide() ? null : createTickerHelper(type, TXRegistry.REPLICATOR_BE.get(), ReplicatorBlockEntity::serverTick);
+        return createTickerHelper(type, TXRegistry.REPLICATOR_BE.get(), level.isClientSide() ? ReplicatorBlockEntity::clientTick : ReplicatorBlockEntity::serverTick);
     }
 
     @Override
@@ -81,9 +83,28 @@ public class ReplicatorBlock extends BaseEntityBlock {
         return InteractionResult.SUCCESS;
     }
 
+    /** As in the original, a wand starts the copy. */
+    @Override
+    public boolean onCasterRightClick(Level level, ItemStack wand, Player player, BlockPos pos, Direction side, InteractionHand hand) {
+        if (!(level.getBlockEntity(pos) instanceof ReplicatorBlockEntity rep) || rep.template().isEmpty() || rep.crafting() || rep.made() > 0) {
+            return false;
+        }
+        if (!level.isClientSide()) {
+            rep.start();
+        }
+        return true;
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (level.isClientSide() || !(level.getBlockEntity(pos) instanceof ReplicatorBlockEntity rep)) {
+        if (!(level.getBlockEntity(pos) instanceof ReplicatorBlockEntity rep)) {
+            return InteractionResult.SUCCESS;
+        }
+        // Only an empty hand cancels or clears, as in the original: a torch in hand must not wipe the template.
+        if (rep.made() == 0 && !player.getMainHandItem().isEmpty()) {
+            return InteractionResult.PASS;
+        }
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
         if (rep.made() > 0) {

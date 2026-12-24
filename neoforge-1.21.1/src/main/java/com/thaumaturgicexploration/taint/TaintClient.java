@@ -12,6 +12,9 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 public final class TaintClient {
     @SubscribeEvent
     static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        if (!TXTaint.MINION.isBound()) {
+            return;
+        }
         event.registerEntityRenderer(TXTaint.MINION.get(), ctx -> new TaintacleRenderer(ctx, 0.5f));
     }
 

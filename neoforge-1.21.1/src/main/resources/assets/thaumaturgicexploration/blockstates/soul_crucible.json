@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "lit=false": {
       "model": "thaumaturgicexploration:block/soul_crucible"
+    },
+    "lit=true": {
+      "model": "thaumaturgicexploration:block/soul_crucible_lit"
     }
   }
 }

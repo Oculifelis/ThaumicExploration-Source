@@ -11,6 +11,7 @@ import com.leclowndu93150.thaumaturge.content.wands.WandVisHelper;
 import com.leclowndu93150.thaumaturge.registry.TTWandParts;
 import com.thaumaturgicexploration.TXDataMaps;
 import com.thaumaturgicexploration.TXDataMaps.CapRecharge;
+import com.thaumaturgicexploration.TXConfig.Group;
 import com.thaumaturgicexploration.TXRegistry;
 import com.thaumaturgicexploration.ThaumaturgicExploration;
 import java.util.ArrayList;
@@ -35,15 +36,18 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 public final class TXCaps {
     private static final DeferredRegister<WandCap> CAPS = DeferredRegister.create(WandCap.REGISTRY_KEY, ThaumaturgicExploration.MODID);
 
-    public static final DeferredHolder<WandCap, WandCap> SOJOURNER = cap("sojourner");
-    public static final DeferredHolder<WandCap, WandCap> MECHANIST = cap("mechanist");
+    public static final DeferredHolder<WandCap, WandCap> SOJOURNER = cap(Group.SOJOURNER_CAPS, "sojourner");
+    public static final DeferredHolder<WandCap, WandCap> MECHANIST = cap(Group.MECHANIST_CAPS, "mechanist");
 
-    public static final DeferredItem<Item> SOJOURNER_INERT = TXRegistry.item("wand_cap_sojourner_inert", Item::new);
-    public static final DeferredItem<ItemWandCap> SOJOURNER_ITEM = TXRegistry.item("wand_cap_sojourner", p -> new ItemWandCap(p, SOJOURNER));
-    public static final DeferredItem<Item> MECHANIST_INERT = TXRegistry.item("wand_cap_mechanist_inert", Item::new);
-    public static final DeferredItem<ItemWandCap> MECHANIST_ITEM = TXRegistry.item("wand_cap_mechanist", p -> new ItemWandCap(p, MECHANIST));
+    public static final DeferredItem<Item> SOJOURNER_INERT = TXRegistry.item(Group.SOJOURNER_CAPS, "wand_cap_sojourner_inert", Item::new);
+    public static final DeferredItem<ItemWandCap> SOJOURNER_ITEM = TXRegistry.item(Group.SOJOURNER_CAPS, "wand_cap_sojourner", p -> new ItemWandCap(p, SOJOURNER));
+    public static final DeferredItem<Item> MECHANIST_INERT = TXRegistry.item(Group.MECHANIST_CAPS, "wand_cap_mechanist_inert", Item::new);
+    public static final DeferredItem<ItemWandCap> MECHANIST_ITEM = TXRegistry.item(Group.MECHANIST_CAPS, "wand_cap_mechanist", p -> new ItemWandCap(p, MECHANIST));
 
-    private static DeferredHolder<WandCap, WandCap> cap(String name) {
+    private static DeferredHolder<WandCap, WandCap> cap(Group group, String name) {
+        if (!group.on()) {
+            return DeferredHolder.create(WandCap.REGISTRY_KEY, ThaumaturgicExploration.id(name));
+        }
         return CAPS.register(name, () -> new WandCap(0.95f, List.of(), 0.95f, 6,
                 ThaumaturgicExploration.id("textures/models/wand_cap_" + name + ".png")));
     }
@@ -60,7 +64,7 @@ public final class TXCaps {
         }
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack wand = player.getItemInHand(hand);
-            WandParts parts = wand.isEmpty() ? null : WandVisHelper.partsOf(wand);
+            WandParts parts = RodBehaviour.isWand(wand) ? WandVisHelper.partsOf(wand) : null;
             if (parts == null) {
                 continue;
             }

@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "enchantments"
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {

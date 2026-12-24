@@ -112,6 +112,9 @@ public final class EverfullSpring {
 
     /** True when the block at {@code p} can take water now: a cauldron below full, or a fluid handler with room for water. */
     private static boolean wants(ServerLevel level, BlockPos p) {
+        if (!level.isLoaded(p)) {
+            return false;
+        }
         BlockState state = level.getBlockState(p);
         if (state.is(IGNORES)) {
             return false;

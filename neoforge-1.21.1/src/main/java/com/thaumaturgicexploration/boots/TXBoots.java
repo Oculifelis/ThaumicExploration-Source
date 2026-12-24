@@ -1,5 +1,6 @@
 package com.thaumaturgicexploration.boots;
 
+import com.thaumaturgicexploration.TXConfig.Group;
 import com.thaumaturgicexploration.TXRegistry;
 import com.thaumaturgicexploration.ThaumaturgicExploration;
 import java.util.Map;
@@ -37,14 +38,16 @@ public final class TXBoots {
     private static final DeferredHolder<ArmorMaterial, ArmorMaterial> METEOR_MATERIAL = material("meteor");
     private static final DeferredHolder<ArmorMaterial, ArmorMaterial> COMET_MATERIAL = material("comet");
 
-    public static final DeferredItem<Item> METEOR = TXRegistry.item("meteor_boots",
+    public static final DeferredItem<Item> METEOR = TXRegistry.item(Group.BOOTS, "meteor_boots",
             p -> new ArmorItem(METEOR_MATERIAL, ArmorItem.Type.BOOTS, p.durability(ArmorItem.Type.BOOTS.getDurability(25)).rarity(Rarity.RARE)));
-    public static final DeferredItem<Item> COMET = TXRegistry.item("comet_boots",
+    public static final DeferredItem<Item> COMET = TXRegistry.item(Group.BOOTS, "comet_boots",
             p -> new ArmorItem(COMET_MATERIAL, ArmorItem.Type.BOOTS, p.durability(ArmorItem.Type.BOOTS.getDurability(25)).rarity(Rarity.RARE)));
 
     public static void register(IEventBus bus) {
         ATTACHMENTS.register(bus);
-        MATERIALS.register(bus);
+        if (Group.BOOTS.on()) {
+            MATERIALS.register(bus);
+        }
     }
 
     private TXBoots() {

@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "binding_seals"
+    }
+  ],
   "type": "thaumaturge:crucible",
   "aspects": [
     {

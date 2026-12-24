@@ -6,6 +6,7 @@ import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCapabilities;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaStorage;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaTransport;
+import com.leclowndu93150.thaumaturge.content.essentia.jar.BlockEntityJar;
 import com.thaumaturgicexploration.TXRegistry;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -20,6 +21,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -34,11 +36,13 @@ import org.jspecify.annotations.Nullable;
  * side. The client only sees a synced copy of the contents, for goggles and comparators.
  */
 public class BoundJarBlockEntity extends BlockEntity implements IEssentiaTransport {
-    private static final int SUCTION = 32;
+    /** The original's bound jar suction: above a warded jar's 32, so bound jars fill first on a tube network. */
+    private static final int SUCTION = 40;
 
     private String name = "";
     private Optional<AspectInstance> shown = Optional.empty();
     private long seenRevision = -1;
+    private @Nullable JarNetwork network;
 
     public BoundJarBlockEntity(BlockPos pos, BlockState state) {
         super(TXRegistry.BOUND_JAR_BE.get(), pos, state);
@@ -46,7 +50,17 @@ public class BoundJarBlockEntity extends BlockEntity implements IEssentiaTranspo
 
     void bind(String name) {
         this.name = name;
+        network = null;
         setChanged();
+    }
+
+    /** A jar seal tied to this jar's network: its colour, under its name. */
+    ItemStack linkedSeal() {
+        ItemStack seal = new ItemStack(TXRegistry.JAR_SEALS.get(getBlockState().getValue(BoundJarBlock.COLOR)).get());
+        if (!name.isEmpty()) {
+            seal.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+        }
+        return seal;
     }
 
     public String key() {
@@ -54,7 +68,16 @@ public class BoundJarBlockEntity extends BlockEntity implements IEssentiaTranspo
     }
 
     private @Nullable JarNetwork network() {
-        return level instanceof ServerLevel server ? SealNetworks.get(server.getServer()).jar(key()) : null;
+        if (network == null && level instanceof ServerLevel server) {
+            network = SealNetworks.get(server.getServer()).jar(key());
+        }
+        return network;
+    }
+
+    /** What the network holds: the live amount on the server, the synced copy on the client. */
+    public AspectList contents() {
+        JarNetwork net = network();
+        return net == null ? shownContents() : net.asList();
     }
 
     public AspectList shownContents() {
@@ -147,6 +170,16 @@ public class BoundJarBlockEntity extends BlockEntity implements IEssentiaTranspo
     }
 
     @Override
+    public int spaceFor(Holder<IAspect> aspect, Direction side) {
+        JarNetwork net = network();
+        if (net != null) {
+            return net.room(aspect);
+        }
+        boolean other = shown.isPresent() && !JarNetwork.same(shown.get().aspect(), aspect);
+        return other ? 0 : BlockEntityJar.CAPACITY - shownAmount();
+    }
+
+    @Override
     public @Nullable Holder<IAspect> getEssentiaType(Direction side) {
         JarNetwork net = network();
         return net == null ? null : net.aspect();
@@ -187,7 +220,7 @@ public class BoundJarBlockEntity extends BlockEntity implements IEssentiaTranspo
         };
     }
 
-    /** The loot table copies the network's name onto the jar seal it drops. */
+    /** The network's name shows as the jar's own (pick block, tooltips). */
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
@@ -207,6 +240,7 @@ public class BoundJarBlockEntity extends BlockEntity implements IEssentiaTranspo
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
         name = in.getStringOr("network", "");
+        network = null;
         shown = in.read("shown", AspectInstance.CODEC);
     }
 

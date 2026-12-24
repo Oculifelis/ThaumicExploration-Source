@@ -3,8 +3,10 @@ package com.thaumaturgicexploration.wand;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.wands.WandRod;
 import com.leclowndu93150.thaumaturge.api.wands.WandVis;
+import com.leclowndu93150.thaumaturge.content.wands.ItemWand;
 import com.leclowndu93150.thaumaturge.content.wands.WandParts;
 import com.leclowndu93150.thaumaturge.content.wands.WandVisHelper;
+import com.leclowndu93150.thaumaturge.registry.TTDataComponents;
 import com.leclowndu93150.thaumaturge.registry.TTWandParts;
 import com.thaumaturgicexploration.TXDataMaps;
 import com.thaumaturgicexploration.TXDataMaps.RodChatter;
@@ -36,7 +38,7 @@ public final class RodBehaviour {
         }
         VisIntake intake = rods.getDataMap(TXDataMaps.VIS_INTAKE).get(key);
         if (intake != null) {
-            RodEvents.intake(wand, intake);
+            RodEvents.intake(wand, parts.maxCentivis(), intake);
         }
         VisTrickle trickle = rods.getDataMap(TXDataMaps.VIS_TRICKLE).get(key);
         if (trickle != null && player.tickCount % trickle.interval() == 0) {
@@ -51,6 +53,11 @@ public final class RodBehaviour {
             String message = chatter.messages().get(player.getRandom().nextInt(chatter.messages().size()));
             player.sendSystemMessage(Component.literal("<").append(wand.getHoverName()).append("> ").append(Component.translatable(message)));
         }
+    }
+
+    /** Thaumaturge reads any other item as a starter wand, so what is held has to be checked first. */
+    public static boolean isWand(ItemStack stack) {
+        return !stack.isEmpty() && (stack.getItem() instanceof ItemWand || stack.has(TTDataComponents.WAND_PARTS.get()));
     }
 
     /** Amber: slowly refills every aspect that is short, out of nothing. */

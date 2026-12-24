@@ -35,6 +35,9 @@ public class LinkedChestSealItem extends Item {
             return InteractionResult.PASS;
         }
         if (context.getLevel() instanceof ServerLevel server) {
+            if (!Sealing.mayOpen(server, context.getClickedPos(), context.getPlayer())) {
+                return InteractionResult.FAIL;
+            }
             Sealing.bindChest(server, context.getClickedPos(), link);
             stack.consume(1, context.getPlayer());
         }

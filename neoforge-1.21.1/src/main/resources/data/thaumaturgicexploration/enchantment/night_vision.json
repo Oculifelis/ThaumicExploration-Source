@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "enchantments"
+    }
+  ],
   "description": {
     "translate": "enchantment.thaumaturgicexploration.night_vision"
   },

@@ -1,6 +1,12 @@
 {
   "values": {
     "thaumaturgicexploration:bread": {
+      "neoforge:conditions": [
+        {
+          "type": "thaumaturgicexploration:feature",
+          "feature": "baguette_core"
+        }
+      ],
       "chance": 0.001,
       "messages": [
         "thaumaturgicexploration.bread0",

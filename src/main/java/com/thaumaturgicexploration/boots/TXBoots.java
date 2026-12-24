@@ -1,5 +1,6 @@
 package com.thaumaturgicexploration.boots;
 
+import com.thaumaturgicexploration.TXConfig.Group;
 import com.thaumaturgicexploration.TXRegistry;
 import com.thaumaturgicexploration.ThaumaturgicExploration;
 import java.util.Map;
@@ -33,9 +34,9 @@ public final class TXBoots {
         return new ArmorMaterial(25, Map.of(ArmorType.BOOTS, 3), 25, SoundEvents.ARMOR_EQUIP_LEATHER, 0, 0, REPAIR, id);
     }
 
-    public static final DeferredItem<Item> METEOR = TXRegistry.item("meteor_boots",
+    public static final DeferredItem<Item> METEOR = TXRegistry.item(Group.BOOTS, "meteor_boots",
             p -> new Item(p.humanoidArmor(material("meteor"), ArmorType.BOOTS).rarity(Rarity.RARE)));
-    public static final DeferredItem<Item> COMET = TXRegistry.item("comet_boots",
+    public static final DeferredItem<Item> COMET = TXRegistry.item(Group.BOOTS, "comet_boots",
             p -> new Item(p.humanoidArmor(material("comet"), ArmorType.BOOTS).rarity(Rarity.RARE)));
 
     public static void register(IEventBus bus) {

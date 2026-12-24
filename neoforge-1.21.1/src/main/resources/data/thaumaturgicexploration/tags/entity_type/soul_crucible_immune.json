@@ -4,6 +4,8 @@
     "minecraft:armor_stand",
     "minecraft:player",
     "minecraft:wither",
-    "minecraft:ender_dragon"
+    "minecraft:ender_dragon",
+    "thaumaturge:golem",
+    "thaumaturge:thaumic_slime"
   ]
 }

@@ -1,31 +1,67 @@
 {
   "values": {
     "thaumaturgicexploration:ring_aer": {
+      "neoforge:conditions": [
+        {
+          "type": "thaumaturgicexploration:feature",
+          "feature": "trinkets"
+        }
+      ],
       "aspects": {
         "thaumaturge:aer": 3
       }
     },
     "thaumaturgicexploration:ring_terra": {
+      "neoforge:conditions": [
+        {
+          "type": "thaumaturgicexploration:feature",
+          "feature": "trinkets"
+        }
+      ],
       "aspects": {
         "thaumaturge:terra": 3
       }
     },
     "thaumaturgicexploration:ring_ignis": {
+      "neoforge:conditions": [
+        {
+          "type": "thaumaturgicexploration:feature",
+          "feature": "trinkets"
+        }
+      ],
       "aspects": {
         "thaumaturge:ignis": 3
       }
     },
     "thaumaturgicexploration:ring_aqua": {
+      "neoforge:conditions": [
+        {
+          "type": "thaumaturgicexploration:feature",
+          "feature": "trinkets"
+        }
+      ],
       "aspects": {
         "thaumaturge:aqua": 3
       }
     },
     "thaumaturgicexploration:ring_ordo": {
+      "neoforge:conditions": [
+        {
+          "type": "thaumaturgicexploration:feature",
+          "feature": "trinkets"
+        }
+      ],
       "aspects": {
         "thaumaturge:ordo": 3
       }
     },
     "thaumaturgicexploration:ring_perditio": {
+      "neoforge:conditions": [
+        {
+          "type": "thaumaturgicexploration:feature",
+          "feature": "trinkets"
+        }
+      ],
       "aspects": {
         "thaumaturge:perditio": 3
       }

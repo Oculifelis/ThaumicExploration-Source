@@ -56,7 +56,7 @@ public final class JarNetwork extends SnapshotJournal<Optional<AspectInstance>> 
         return a == b || a.unwrapKey().equals(b.unwrapKey());
     }
 
-    private int room(Holder<IAspect> aspect) {
+    int room(Holder<IAspect> aspect) {
         Holder<IAspect> held = aspect();
         return held != null && !same(held, aspect) ? 0 : capacity() - amount();
     }
@@ -83,7 +83,7 @@ public final class JarNetwork extends SnapshotJournal<Optional<AspectInstance>> 
             set(aspect, amount() + put);
             changed();
         }
-        return put;
+        return Math.max(put, 0);
     }
 
     public int take(Holder<IAspect> aspect, int amount) {
@@ -92,7 +92,7 @@ public final class JarNetwork extends SnapshotJournal<Optional<AspectInstance>> 
             set(aspect, amount() - got);
             changed();
         }
-        return got;
+        return Math.max(got, 0);
     }
 
     public int insert(Holder<IAspect> aspect, int amount, TransactionContext tx) {
@@ -101,7 +101,7 @@ public final class JarNetwork extends SnapshotJournal<Optional<AspectInstance>> 
             updateSnapshots(tx);
             set(aspect, amount() + put);
         }
-        return put;
+        return Math.max(put, 0);
     }
 
     public int extract(Holder<IAspect> aspect, int amount, TransactionContext tx) {
@@ -110,7 +110,7 @@ public final class JarNetwork extends SnapshotJournal<Optional<AspectInstance>> 
             updateSnapshots(tx);
             set(aspect, amount() - got);
         }
-        return got;
+        return Math.max(got, 0);
     }
 
     @Override

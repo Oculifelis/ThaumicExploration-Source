@@ -21,6 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.component.UseRemainder;
 import com.thaumaturgicexploration.ThaumaturgicExploration;
 import org.jspecify.annotations.Nullable;
 
@@ -70,7 +71,24 @@ public class TalismanItem extends Item {
                 continue;
             }
             int gained = Math.round((props.nutrition() + props.saturation()) / 2f);
+            ItemStack remainder = ItemStack.EMPTY;
+            UseRemainder useRem = food.get(DataComponents.USE_REMAINDER);
+            if (useRem != null) {
+                remainder = useRem.convertInto().create();
+            } else {
+                var craftRem = food.getItem().getCraftingRemainder(food);
+                if (craftRem != null) {
+                    remainder = craftRem.create();
+                }
+            }
             food.shrink(1);
+            if (!remainder.isEmpty()) {
+                if (food.isEmpty()) {
+                    player.getInventory().setItem(i, remainder);
+                } else if (!player.getInventory().add(remainder)) {
+                    player.drop(remainder, false);
+                }
+            }
             level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EAT.value(), SoundSource.PLAYERS,
                     0.5f + 0.5f * level.getRandom().nextInt(2), (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.2f + 1f);
             return Math.min(capacity, points + Math.max(1, gained));
@@ -79,7 +97,10 @@ public class TalismanItem extends Item {
     }
 
     /** Foods with any on-eat effect (poison, teleporting, clearing effects) are skipped, like the original's potion test. */
-    private static boolean harmful(ItemStack food) {
+    public static boolean harmful(ItemStack food) {
+        if (food.has(DataComponents.SUSPICIOUS_STEW_EFFECTS) || food.has(DataComponents.POTION_CONTENTS)) {
+            return true;
+        }
         Consumable consumable = food.get(DataComponents.CONSUMABLE);
         return consumable != null && !consumable.onConsumeEffects().isEmpty();
     }

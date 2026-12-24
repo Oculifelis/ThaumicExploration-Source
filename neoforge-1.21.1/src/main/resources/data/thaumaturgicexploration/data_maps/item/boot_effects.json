@@ -1,11 +1,37 @@
 {
   "values": {
     "thaumaturgicexploration:meteor_boots": {
+      "neoforge:conditions": [
+        {
+          "type": "thaumaturgicexploration:feature",
+          "feature": "boots"
+        }
+      ],
       "dash": 1.0,
-      "smash": true
+      "smash": true,
+      "smash_levels": [
+        {
+          "ticks": 6,
+          "power": 1.0
+        },
+        {
+          "ticks": 11,
+          "power": 2.0
+        },
+        {
+          "ticks": 16,
+          "power": 3.0
+        }
+      ]
     },
     "thaumaturgicexploration:comet_boots": {
-      "frost_walk": 3,
+      "neoforge:conditions": [
+        {
+          "type": "thaumaturgicexploration:feature",
+          "feature": "boots"
+        }
+      ],
+      "frost_walk": 5,
       "ramp_per_second": 0.08,
       "ramp_max": 0.4
     }

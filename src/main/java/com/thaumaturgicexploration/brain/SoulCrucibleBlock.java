@@ -8,10 +8,14 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -22,8 +26,17 @@ import org.jspecify.annotations.Nullable;
 public class SoulCrucibleBlock extends BaseEntityBlock {
     private static final VoxelShape SHAPE = Shapes.join(Shapes.block(), box(2, 4, 2, 14, 16, 14), BooleanOp.ONLY_FIRST);
 
+    /** Its mouth glows while it drains a creature, as the original's did. */
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
+
     public SoulCrucibleBlock(Properties properties) {
         super(properties);
+        registerDefaultState(stateDefinition.any().setValue(LIT, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(LIT);
     }
 
     @Override
@@ -43,7 +56,7 @@ public class SoulCrucibleBlock extends BaseEntityBlock {
 
     @Override
     public <E extends BlockEntity> @Nullable BlockEntityTicker<E> getTicker(Level level, BlockState state, BlockEntityType<E> type) {
-        return level.isClientSide() ? null : createTickerHelper(type, TXRegistry.SOUL_CRUCIBLE_BE.get(), SoulCrucibleBlockEntity::serverTick);
+        return createTickerHelper(type, TXRegistry.SOUL_CRUCIBLE_BE.get(), level.isClientSide() ? SoulCrucibleBlockEntity::clientTick : SoulCrucibleBlockEntity::serverTick);
     }
 
     @Override

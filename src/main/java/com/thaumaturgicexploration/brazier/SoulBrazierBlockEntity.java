@@ -12,6 +12,7 @@ import com.leclowndu93150.thaumaturge.api.warp.WarpType;
 import com.thaumaturgicexploration.TXDataMaps;
 import com.thaumaturgicexploration.TXDataMaps.Brazier;
 import com.thaumaturgicexploration.TXRegistry;
+import com.thaumaturgicexploration.ThaumaturgicExploration;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -39,6 +40,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class SoulBrazierBlockEntity extends BlockEntity implements IEssentiaTransport {
     private static final int SUCTION = 128;
+    private static boolean warnedAspect;
 
     private @Nullable UUID owner;
     private int storedWarp;
@@ -169,7 +171,6 @@ public final class SoulBrazierBlockEntity extends BlockEntity implements IEssent
     }
 
     private void refuel(ServerLevel level, Brazier b) {
-        Holder<IAspect> aspect = aspect(level, b);
         boolean dirty = false;
         if (vis < b.visCapacity()) {
             int want = Math.min(100, b.visCapacity() - vis);
@@ -185,7 +186,8 @@ public final class SoulBrazierBlockEntity extends BlockEntity implements IEssent
                 }
             }
         }
-        if (essentia < b.essentiaCapacity()) {
+        Holder<IAspect> aspect = essentia < b.essentiaCapacity() ? aspect(level, b) : null;
+        if (aspect != null) {
             IEssentiaTransport below = level.getCapability(EssentiaCapabilities.TRANSPORT, worldPosition.below(), Direction.UP);
             if (below != null && below.canOutputTo(Direction.UP) && below.getSuctionAmount(Direction.UP) < SUCTION) {
                 int took = below.takeEssentia(aspect, 1, Direction.UP);
@@ -240,8 +242,14 @@ public final class SoulBrazierBlockEntity extends BlockEntity implements IEssent
         active = input.getBooleanOr("active", false);
     }
 
-    private static Holder<IAspect> aspect(net.minecraft.world.level.Level level, Brazier b) {
-        return level.registryAccess().lookupOrThrow(IAspect.REGISTRY_KEY).getOrThrow(b.essentia());
+    /** The essentia it burns; null, with one line in the log, when a datapack names an aspect that does not exist. */
+    private static @Nullable Holder<IAspect> aspect(net.minecraft.world.level.Level level, Brazier b) {
+        Holder<IAspect> aspect = level.registryAccess().lookupOrThrow(IAspect.REGISTRY_KEY).get(b.essentia()).orElse(null);
+        if (aspect == null && !warnedAspect) {
+            warnedAspect = true;
+            ThaumaturgicExploration.LOG.warn("The soul_brazier data map names an unknown essentia aspect: {}", b.essentia());
+        }
+        return aspect;
     }
 
     // Essentia comes in from a tube underneath only, so tubes route its aspect toward the brazier.
@@ -267,18 +275,25 @@ public final class SoulBrazierBlockEntity extends BlockEntity implements IEssent
     @Override
     public @Nullable Holder<IAspect> getSuctionType(Direction side) {
         Brazier b = settings();
-        return side == Direction.DOWN && b != null && level != null ? aspect(level, b) : null;
+        return side != null && side != Direction.DOWN || b == null || level == null ? null : aspect(level, b);
     }
 
     @Override
     public int getSuctionAmount(Direction side) {
         Brazier b = settings();
-        return side == Direction.DOWN && b != null && essentia < b.essentiaCapacity() ? SUCTION : 0;
+        return (side == null || side == Direction.DOWN) && b != null && essentia < b.essentiaCapacity()
+                && level != null && aspect(level, b) != null ? SUCTION : 0;
     }
 
     @Override
     public int takeEssentia(Holder<IAspect> aspect, int amount, Direction side) {
         return 0;
+    }
+
+    @Override
+    public int spaceFor(Holder<IAspect> aspect, Direction side) {
+        Brazier b = settings();
+        return b == null || side != Direction.DOWN || !aspect.is(b.essentia()) ? 0 : Math.max(0, b.essentiaCapacity() - essentia);
     }
 
     @Override
@@ -288,8 +303,10 @@ public final class SoulBrazierBlockEntity extends BlockEntity implements IEssent
             return 0;
         }
         int added = Math.min(amount, b.essentiaCapacity() - essentia);
-        essentia += added;
-        setChanged();
+        if (added > 0) {
+            essentia += added;
+            setChanged();
+        }
         return added;
     }
 

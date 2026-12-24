@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "mechanist_caps"
+    }
+  ],
   "category": "casters_gauntlet:casters_gauntlet",
   "name": "research.thaumaturgicexploration.fittings_mechanist.title",
   "parents": [

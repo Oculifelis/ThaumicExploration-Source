@@ -1,6 +1,12 @@
 {
   "values": {
     "thaumaturgicexploration:gauntlet_amber": {
+      "neoforge:conditions": [
+        {
+          "type": "thaumaturgicexploration:feature",
+          "feature": "wand_cores"
+        }
+      ],
       "interval": 100,
       "centivis": 100,
       "below": 1.0,

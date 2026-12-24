@@ -12,12 +12,15 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -55,6 +58,12 @@ public class ThinkTankBlock extends BaseEntityBlock {
         return BlockJar.SHAPE;
     }
 
+    /** Blocks with a block entity draw nothing on this version unless they ask for their model. */
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
+    }
+
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new ThinkTankBlockEntity(pos, state);
@@ -62,7 +71,7 @@ public class ThinkTankBlock extends BaseEntityBlock {
 
     @Override
     public <E extends BlockEntity> @Nullable BlockEntityTicker<E> getTicker(Level level, BlockState state, BlockEntityType<E> type) {
-        return level.isClientSide() ? null : createTickerHelper(type, TXRegistry.THINK_TANK_BE.get(), ThinkTankBlockEntity::serverTick);
+        return createTickerHelper(type, TXRegistry.THINK_TANK_BE.get(), level.isClientSide() ? ThinkTankBlockEntity::clientTick : ThinkTankBlockEntity::serverTick);
     }
 
     @Override
@@ -97,6 +106,18 @@ public class ThinkTankBlock extends BaseEntityBlock {
             }
         }
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    /** A comparator reads the books and results, as the original's did. */
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof ThinkTankBlockEntity tank
+                ? AbstractContainerMenu.getRedstoneSignalFromContainer(new SimpleContainer(tank.stackIn(0), tank.stackIn(1))) : 0;
     }
 
     /** The brain glows and sheds enchanting glyphs while it reads. */

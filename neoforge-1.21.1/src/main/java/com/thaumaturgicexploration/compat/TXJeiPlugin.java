@@ -3,6 +3,7 @@ package com.thaumaturgicexploration.compat;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectIndexAccess;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
 import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCrystalAccess;
+import com.thaumaturgicexploration.TXConfig;
 import com.thaumaturgicexploration.TXDataMaps;
 import com.thaumaturgicexploration.TXRegistry;
 import com.thaumaturgicexploration.ThaumaturgicExploration;
@@ -31,7 +32,8 @@ import net.minecraft.world.level.ItemLike;
  * JEI: a Think Tank category from the synced {@code think_tank} data map (the book in, what it is read into, the
  * chance and time), a Thaumic Replicator category for every replicable block that has aspects (the template, its
  * copy and the essentia it costs), and information pages for the machines and the linked chest seal (the original had
- * NEI handlers for the Replicator and the Crucible of Souls). Loaded only with JEI.
+ * NEI handlers for the Replicator and the Crucible of Souls). Loaded only with JEI, and only while the jei switch is
+ * on; a machine whose group is off gets no page.
  */
 @JeiPlugin
 public final class TXJeiPlugin implements IModPlugin {
@@ -51,38 +53,70 @@ public final class TXJeiPlugin implements IModPlugin {
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
+        if (!TXConfig.Group.JEI.on()) {
+            return;
+        }
         IGuiHelper gui = registration.getJeiHelpers().getGuiHelper();
-        registration.addRecipeCategories(new ThinkTankCategory(gui), new ReplicatorCategory(gui));
+        if (TXRegistry.THINK_TANK.isBound()) {
+            registration.addRecipeCategories(new ThinkTankCategory(gui));
+        }
+        if (TXRegistry.REPLICATOR.isBound()) {
+            registration.addRecipeCategories(new ReplicatorCategory(gui));
+        }
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addRecipeCatalysts(THINK_TANK, TXRegistry.THINK_TANK.get());
-        registration.addRecipeCatalysts(REPLICATOR, TXRegistry.REPLICATOR.get());
+        if (!TXConfig.Group.JEI.on()) {
+            return;
+        }
+        if (TXRegistry.THINK_TANK.isBound()) {
+            registration.addRecipeCatalysts(THINK_TANK, TXRegistry.THINK_TANK.get());
+        }
+        if (TXRegistry.REPLICATOR.isBound()) {
+            registration.addRecipeCatalysts(REPLICATOR, TXRegistry.REPLICATOR.get());
+        }
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        List<Reading> readings = new ArrayList<>();
-        BuiltInRegistries.ITEM.getDataMap(TXDataMaps.THINK_TANK).forEach((key, spec) ->
-                BuiltInRegistries.ITEM.getOptional(key).ifPresent(book -> readings.add(new Reading(book, spec))));
-        registration.addRecipes(THINK_TANK, readings);
-
-        List<Copy> copies = new ArrayList<>();
-        BuiltInRegistries.ITEM.getTagOrEmpty(ReplicatorBlockEntity.REPLICABLE).forEach(h -> {
-            ItemStack stack = new ItemStack(h);
-            if (!AspectIndexAccess.of(stack).isEmpty()) {
-                copies.add(new Copy(stack));
-            }
-        });
-        registration.addRecipes(REPLICATOR, copies);
-
-        info(registration, TXRegistry.REPLICATOR.get(), "replicator");
-        info(registration, TXRegistry.SOUL_CRUCIBLE.get(), "soul_crucible");
-        info(registration, TXRegistry.THINK_TANK.get(), "think_tank");
-        info(registration, TXRegistry.SOUL_BRAZIER.get(), "soul_brazier");
-        info(registration, TXRegistry.TRASH_JAR.get(), "trash_jar");
-        info(registration, TXRegistry.LINKED_CHEST_SEAL.get(), "linked_chest_seal");
+        if (!TXConfig.Group.JEI.on()) {
+            return;
+        }
+        if (TXRegistry.THINK_TANK.isBound()) {
+            List<Reading> readings = new ArrayList<>();
+            BuiltInRegistries.ITEM.getDataMap(TXDataMaps.THINK_TANK).forEach((key, spec) ->
+                    BuiltInRegistries.ITEM.getOptional(key).ifPresent(book -> readings.add(new Reading(book, spec))));
+            registration.addRecipes(THINK_TANK, readings);
+        }
+        if (TXRegistry.REPLICATOR.isBound()) {
+            List<Copy> copies = new ArrayList<>();
+            BuiltInRegistries.ITEM.getTagOrEmpty(ReplicatorBlockEntity.REPLICABLE).forEach(h -> {
+                ItemStack stack = new ItemStack(h);
+                if (!AspectIndexAccess.of(stack).isEmpty()) {
+                    copies.add(new Copy(stack));
+                }
+            });
+            registration.addRecipes(REPLICATOR, copies);
+        }
+        if (TXRegistry.REPLICATOR.isBound()) {
+            info(registration, TXRegistry.REPLICATOR.get(), "replicator");
+        }
+        if (TXRegistry.SOUL_CRUCIBLE.isBound()) {
+            info(registration, TXRegistry.SOUL_CRUCIBLE.get(), "soul_crucible");
+        }
+        if (TXRegistry.THINK_TANK.isBound()) {
+            info(registration, TXRegistry.THINK_TANK.get(), "think_tank");
+        }
+        if (TXRegistry.SOUL_BRAZIER.isBound()) {
+            info(registration, TXRegistry.SOUL_BRAZIER.get(), "soul_brazier");
+        }
+        if (TXRegistry.TRASH_JAR.isBound()) {
+            info(registration, TXRegistry.TRASH_JAR.get(), "trash_jar");
+        }
+        if (TXRegistry.LINKED_CHEST_SEAL.isBound()) {
+            info(registration, TXRegistry.LINKED_CHEST_SEAL.get(), "linked_chest_seal");
+        }
     }
 
     private static void info(IRecipeRegistration registration, ItemLike item, String name) {
