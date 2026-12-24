@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "think_tank"
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {
@@ -26,14 +32,28 @@
       "amount": 16
     }
   ],
-  "catalyst": "thaumaturge:jar_normal",
+  "catalyst": {
+    "item": "thaumaturge:jar_normal"
+  },
   "components": [
-    "thaumaturgicexploration:pure_brain",
-    "thaumaturge:scribing_tools",
-    "thaumaturgicexploration:pure_brain",
-    "thaumaturge:thaumonomicon",
-    "thaumaturgicexploration:pure_brain",
-    "thaumaturge:thaumometer"
+    {
+      "item": "thaumaturgicexploration:pure_brain"
+    },
+    {
+      "item": "thaumaturge:scribing_tools"
+    },
+    {
+      "item": "thaumaturgicexploration:pure_brain"
+    },
+    {
+      "item": "thaumaturge:thaumonomicon"
+    },
+    {
+      "item": "thaumaturgicexploration:pure_brain"
+    },
+    {
+      "item": "thaumaturge:thaumometer"
+    }
   ],
   "instability": 6,
   "research": {

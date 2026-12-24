@@ -1,6 +1,12 @@
 {
   "values": {
     "thaumaturgicexploration:transmutative": {
+      "neoforge:conditions": [
+        {
+          "type": "thaumaturgicexploration:feature",
+          "feature": "wand_cores"
+        }
+      ],
       "interval": 20,
       "threshold": 0.9,
       "efficiency": 0.25,
@@ -14,6 +20,12 @@
       ]
     },
     "thaumaturgicexploration:transmutative_staff": {
+      "neoforge:conditions": [
+        {
+          "type": "thaumaturgicexploration:feature",
+          "feature": "wand_cores"
+        }
+      ],
       "interval": 20,
       "threshold": 0.9,
       "efficiency": 0.25,

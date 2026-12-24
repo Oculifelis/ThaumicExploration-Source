@@ -1,6 +1,12 @@
 {
   "values": {
     "thaumaturgicexploration:soul_brazier": {
+      "neoforge:conditions": [
+        {
+          "type": "thaumaturgicexploration:feature",
+          "feature": "soul_brazier"
+        }
+      ],
       "vis": "thaumaturge:ignis",
       "essentia": "thaumaturge:mortuus",
       "vis_capacity": 1600,

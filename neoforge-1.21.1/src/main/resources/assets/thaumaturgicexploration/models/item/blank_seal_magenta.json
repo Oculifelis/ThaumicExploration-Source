@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "thaumaturgicexploration:item/blank_seal_magenta"
-  }
-}

@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "boots"
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {
@@ -18,13 +24,25 @@
       "amount": 25
     }
   ],
-  "catalyst": "thaumaturge:traveller_boots",
+  "catalyst": {
+    "item": "thaumaturge:traveller_boots"
+  },
   "components": [
-    "thaumaturge:crystal_ignis",
-    "minecraft:netherrack",
-    "minecraft:netherrack",
-    "minecraft:netherrack",
-    "minecraft:fire_charge"
+    {
+      "item": "thaumaturge:crystal_ignis"
+    },
+    {
+      "item": "minecraft:netherrack"
+    },
+    {
+      "item": "minecraft:netherrack"
+    },
+    {
+      "item": "minecraft:netherrack"
+    },
+    {
+      "item": "minecraft:fire_charge"
+    }
   ],
   "instability": 4,
   "research": {

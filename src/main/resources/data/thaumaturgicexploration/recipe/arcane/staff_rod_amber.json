@@ -1,9 +1,19 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "wand_cores"
+    }
+  ],
   "type": "thaumaturge:arcane_workbench_shaped",
   "crystals": [],
   "key": {
-    "G": "thaumaturgicexploration:wand_rod_amber",
-    "S": "thaumaturge:primal_charm"
+    "G": {
+      "item": "thaumaturgicexploration:wand_rod_amber"
+    },
+    "S": {
+      "item": "thaumaturge:primal_charm"
+    }
   },
   "pattern": [
     "  S",

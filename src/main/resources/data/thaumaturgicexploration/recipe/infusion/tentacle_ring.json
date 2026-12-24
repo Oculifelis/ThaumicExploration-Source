@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "taint_charms"
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {
@@ -18,12 +24,22 @@
       "amount": 8
     }
   ],
-  "catalyst": "thaumaturge:ring_mundane",
+  "catalyst": {
+    "item": "thaumaturge:ring_mundane"
+  },
   "components": [
-    "thaumaturge:tainted_goo",
-    "thaumaturge:taint_tendril",
-    "thaumaturge:tainted_goo",
-    "thaumaturge:taint_tendril"
+    {
+      "item": "thaumaturge:tainted_goo"
+    },
+    {
+      "item": "thaumaturge:taint_tendril"
+    },
+    {
+      "item": "thaumaturge:tainted_goo"
+    },
+    {
+      "item": "thaumaturge:taint_tendril"
+    }
   ],
   "instability": 4,
   "research": {

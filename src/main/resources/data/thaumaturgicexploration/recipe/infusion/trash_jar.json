@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "binding_seals"
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {
@@ -18,12 +24,18 @@
       "amount": 12
     }
   ],
-  "catalyst": "thaumaturge:jar_void",
+  "catalyst": {
+    "item": "thaumaturge:jar_void"
+  },
   "components": [
-    "thaumaturge:hungry_chest",
-    "thaumaturge:warded_glass",
     {
-      "neoforge:ingredient_type": "neoforge:components",
+      "item": "thaumaturge:hungry_chest"
+    },
+    {
+      "item": "thaumaturge:warded_glass"
+    },
+    {
+      "type": "neoforge:components",
       "items": "thaumaturge:essentia_crystal",
       "components": {
         "thaumaturge:crystal_aspect": {
@@ -31,9 +43,11 @@
         }
       }
     },
-    "thaumaturge:warded_glass",
     {
-      "neoforge:ingredient_type": "neoforge:components",
+      "item": "thaumaturge:warded_glass"
+    },
+    {
+      "type": "neoforge:components",
       "items": "thaumaturge:essentia_crystal",
       "components": {
         "thaumaturge:crystal_aspect": {
@@ -41,9 +55,11 @@
         }
       }
     },
-    "thaumaturge:warded_glass",
     {
-      "neoforge:ingredient_type": "neoforge:components",
+      "item": "thaumaturge:warded_glass"
+    },
+    {
+      "type": "neoforge:components",
       "items": "thaumaturge:essentia_crystal",
       "components": {
         "thaumaturge:crystal_aspect": {
@@ -51,7 +67,9 @@
         }
       }
     },
-    "thaumaturge:warded_glass"
+    {
+      "item": "thaumaturge:warded_glass"
+    }
   ],
   "instability": 7,
   "research": {

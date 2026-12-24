@@ -3,8 +3,10 @@ package com.thaumaturgicexploration.wand;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.wands.WandRod;
 import com.leclowndu93150.thaumaturge.api.wands.WandVis;
+import com.leclowndu93150.thaumaturge.content.wands.ItemWand;
 import com.leclowndu93150.thaumaturge.content.wands.WandParts;
 import com.leclowndu93150.thaumaturge.content.wands.WandVisHelper;
+import com.leclowndu93150.thaumaturge.registry.TTDataComponents;
 import com.leclowndu93150.thaumaturge.registry.TTWandParts;
 import com.thaumaturgicexploration.TXDataMaps;
 import com.thaumaturgicexploration.TXDataMaps.RodChatter;
@@ -25,7 +27,7 @@ public final class RodBehaviour {
         if (player.level().isClientSide()) {
             return;
         }
-        WandParts parts = WandVisHelper.partsOf(wand);
+        WandParts parts = WandVisHelper.getParts(wand);
         if (parts == null) {
             return;
         }
@@ -36,7 +38,7 @@ public final class RodBehaviour {
         }
         VisIntake intake = rods.getDataMap(TXDataMaps.VIS_INTAKE).get(key);
         if (intake != null) {
-            RodEvents.intake(wand, intake);
+            RodEvents.intake(wand, parts.maxCentivis(), intake);
         }
         VisTrickle trickle = rods.getDataMap(TXDataMaps.VIS_TRICKLE).get(key);
         if (trickle != null && player.tickCount % trickle.interval() == 0) {
@@ -53,9 +55,14 @@ public final class RodBehaviour {
         }
     }
 
+    /** Thaumaturge reads any other item as a starter wand, so what is held has to be checked first. */
+    public static boolean isWand(ItemStack stack) {
+        return !stack.isEmpty() && (stack.getItem() instanceof ItemWand || stack.has(TTDataComponents.WAND_PARTS.get()));
+    }
+
     /** Amber: slowly refills every aspect that is short, out of nothing. */
     private static void trickle(ItemStack wand, int max, VisTrickle trickle) {
-        WandVis vis = WandVisHelper.chargeOf(wand);
+        WandVis vis = WandVisHelper.getAllVis(wand);
         WandVis next = vis;
         int cutoff = (int) (max * trickle.below());
         for (ResourceKey<IAspect> aspect : trickle.aspects()) {
@@ -65,13 +72,13 @@ public final class RodBehaviour {
             }
         }
         if (next != vis) {
-            WandVisHelper.writeCharge(wand, next);
+            WandVisHelper.setAllVis(wand, next);
         }
     }
 
     /** Transmutative: drains what is above the threshold in full aspects into the ones that are running low, with loss. */
     private static void balance(ItemStack wand, int max, VisBalance balance) {
-        WandVis vis = WandVisHelper.chargeOf(wand);
+        WandVis vis = WandVisHelper.getAllVis(wand);
         int threshold = (int) (max * balance.threshold());
         List<ResourceKey<IAspect>> low = new ArrayList<>();
         for (ResourceKey<IAspect> aspect : balance.aspects()) {
@@ -98,7 +105,7 @@ public final class RodBehaviour {
         for (ResourceKey<IAspect> aspect : low) {
             next = next.with(aspect, Math.min(threshold, next.amount(aspect) + share));
         }
-        WandVisHelper.writeCharge(wand, next);
+        WandVisHelper.setAllVis(wand, next);
     }
 
     private RodBehaviour() {

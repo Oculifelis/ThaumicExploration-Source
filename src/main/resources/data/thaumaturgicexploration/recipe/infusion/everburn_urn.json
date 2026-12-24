@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "everburn_urn"
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {
@@ -14,14 +20,28 @@
       "amount": 4
     }
   ],
-  "catalyst": "minecraft:flower_pot",
+  "catalyst": {
+    "item": "minecraft:flower_pot"
+  },
   "components": [
-    "minecraft:lava_bucket",
-    "minecraft:brick",
-    "minecraft:lava_bucket",
-    "minecraft:brick",
-    "minecraft:lava_bucket",
-    "minecraft:brick"
+    {
+      "item": "minecraft:lava_bucket"
+    },
+    {
+      "item": "minecraft:brick"
+    },
+    {
+      "item": "minecraft:lava_bucket"
+    },
+    {
+      "item": "minecraft:brick"
+    },
+    {
+      "item": "minecraft:lava_bucket"
+    },
+    {
+      "item": "minecraft:brick"
+    }
   ],
   "instability": 2,
   "research": {

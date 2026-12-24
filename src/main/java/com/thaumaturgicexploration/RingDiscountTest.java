@@ -5,7 +5,7 @@ import com.leclowndu93150.thaumaturge.content.wands.WandVisHelper;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.player.Player;
@@ -40,7 +40,7 @@ final class RingDiscountTest {
     }
 
     private static ResourceKey<IAspect> aspect(String name) {
-        return ResourceKey.create(IAspect.REGISTRY_KEY, Identifier.fromNamespaceAndPath("thaumaturge", name));
+        return ResourceKey.create(IAspect.REGISTRY_KEY, ResourceLocation.fromNamespaceAndPath("thaumaturge", name));
     }
 
     static void run(MinecraftServer server) {
@@ -53,7 +53,7 @@ final class RingDiscountTest {
             ItemStack wand = ItemStack.EMPTY;
             List<String> seen = new ArrayList<>();
             for (Item item : BuiltInRegistries.ITEM) {
-                Identifier id = BuiltInRegistries.ITEM.getKey(item);
+                ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
                 if (id.getNamespace().equals("thaumaturge") && id.getPath().contains("wand")) {
                     seen.add(id.getPath());
                     if (wand.isEmpty()) {
@@ -63,7 +63,7 @@ final class RingDiscountTest {
             }
             check(!wand.isEmpty(), "a Thaumaturge wand item exists " + seen);
             Player player = FakePlayerFactory.getMinecraft(server.overworld());
-            ICuriosItemHandler inv = CuriosApi.getCuriosInventoryOrNull(player);
+            ICuriosItemHandler inv = CuriosApi.getCuriosInventory(player).orElse(null);
             if (inv != null && inv.getCurios().isEmpty()) {
                 inv.reset();
             }
@@ -84,20 +84,20 @@ final class RingDiscountTest {
             slot.getStacks().setStackInSlot(0, ItemStack.EMPTY);
             float[] base = new float[primals.length];
             for (int i = 0; i < primals.length; i++) {
-                base[i] = WandVisHelper.costFactor(wand, player, aspect(primals[i]), false);
+                base[i] = WandVisHelper.getConsumptionModifier(wand, player, aspect(primals[i]), false);
             }
             for (int r = 0; r < primals.length; r++) {
-                Item ring = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("thaumaturgicexploration", "ring_" + primals[r]));
+                Item ring = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("thaumaturgicexploration", "ring_" + primals[r]));
                 slot.getStacks().setStackInSlot(0, new ItemStack(ring));
                 for (int i = 0; i < primals.length; i++) {
-                    float now = WandVisHelper.costFactor(wand, player, aspect(primals[i]), false);
+                    float now = WandVisHelper.getConsumptionModifier(wand, player, aspect(primals[i]), false);
                     float expect = i == r ? Math.max(0.1F, base[i] - 0.03F) : base[i];
                     check(Math.abs(now - expect) < 1.0E-4F, "ring_" + primals[r] + " worn, " + primals[i] + " cost factor "
                             + base[i] + " -> " + now + " (expected " + expect + ")");
                 }
             }
             slot.getStacks().setStackInSlot(0, ItemStack.EMPTY);
-            check(Math.abs(WandVisHelper.costFactor(wand, player, aspect("ignis"), false) - base[2]) < 1.0E-4F, "ring removed, cost back to base");
+            check(Math.abs(WandVisHelper.getConsumptionModifier(wand, player, aspect("ignis"), false) - base[2]) < 1.0E-4F, "ring removed, cost back to base");
         } catch (Throwable t) {
             ThaumaturgicExploration.LOG.error("RINGTEST FAIL crashed", t);
             failed = true;

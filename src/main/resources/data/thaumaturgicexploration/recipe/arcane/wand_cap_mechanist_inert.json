@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "mechanist_caps"
+    }
+  ],
   "type": "thaumaturge:arcane_workbench_shaped",
   "crystals": [
     {
@@ -15,9 +21,15 @@
     }
   ],
   "key": {
-    "A": "minecraft:redstone",
-    "B": "minecraft:piston",
-    "C": "minecraft:repeater"
+    "A": {
+      "item": "minecraft:redstone"
+    },
+    "B": {
+      "item": "minecraft:piston"
+    },
+    "C": {
+      "item": "minecraft:repeater"
+    }
   },
   "pattern": [
     "AAA",

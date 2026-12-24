@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "wand_cores"
+    }
+  ],
   "category": "thaumaturgicexploration:exploration",
   "name": "research.thaumaturgicexploration.rod_necromancer_staff.title",
   "parents": [

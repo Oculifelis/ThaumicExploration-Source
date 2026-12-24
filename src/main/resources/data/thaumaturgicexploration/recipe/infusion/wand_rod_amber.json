@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "wand_cores"
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {
@@ -14,10 +20,16 @@
       "amount": 6
     }
   ],
-  "catalyst": "thaumaturge:amber_block",
+  "catalyst": {
+    "item": "thaumaturge:amber_block"
+  },
   "components": [
-    "thaumaturge:salis_mundus",
-    "thaumaturge:salis_mundus"
+    {
+      "item": "thaumaturge:salis_mundus"
+    },
+    {
+      "item": "thaumaturge:salis_mundus"
+    }
   ],
   "instability": 5,
   "research": {

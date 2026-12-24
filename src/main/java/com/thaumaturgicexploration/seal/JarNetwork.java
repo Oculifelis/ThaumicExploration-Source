@@ -7,9 +7,9 @@ import com.leclowndu93150.thaumaturge.content.essentia.jar.BlockEntityJar;
 import com.mojang.serialization.Codec;
 import java.util.Optional;
 import net.minecraft.core.Holder;
-import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-import org.jspecify.annotations.Nullable;
+import com.leclowndu93150.thaumaturge.api.transaction.SnapshotJournal;
+import com.leclowndu93150.thaumaturge.api.transaction.TransactionContext;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The essentia shared by every bound jar on one network: one aspect at a time, as much as one warded jar holds.
@@ -56,7 +56,7 @@ public final class JarNetwork extends SnapshotJournal<Optional<AspectInstance>> 
         return a == b || a.unwrapKey().equals(b.unwrapKey());
     }
 
-    private int room(Holder<IAspect> aspect) {
+    int room(Holder<IAspect> aspect) {
         Holder<IAspect> held = aspect();
         return held != null && !same(held, aspect) ? 0 : capacity() - amount();
     }
@@ -83,7 +83,7 @@ public final class JarNetwork extends SnapshotJournal<Optional<AspectInstance>> 
             set(aspect, amount() + put);
             changed();
         }
-        return put;
+        return Math.max(put, 0);
     }
 
     public int take(Holder<IAspect> aspect, int amount) {
@@ -92,7 +92,7 @@ public final class JarNetwork extends SnapshotJournal<Optional<AspectInstance>> 
             set(aspect, amount() - got);
             changed();
         }
-        return got;
+        return Math.max(got, 0);
     }
 
     public int insert(Holder<IAspect> aspect, int amount, TransactionContext tx) {
@@ -101,7 +101,7 @@ public final class JarNetwork extends SnapshotJournal<Optional<AspectInstance>> 
             updateSnapshots(tx);
             set(aspect, amount() + put);
         }
-        return put;
+        return Math.max(put, 0);
     }
 
     public int extract(Holder<IAspect> aspect, int amount, TransactionContext tx) {
@@ -110,7 +110,7 @@ public final class JarNetwork extends SnapshotJournal<Optional<AspectInstance>> 
             updateSnapshots(tx);
             set(aspect, amount() - got);
         }
-        return got;
+        return Math.max(got, 0);
     }
 
     @Override

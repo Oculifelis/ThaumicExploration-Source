@@ -29,7 +29,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
  * (Mechanist in the main hand, Sojourner in the off hand), places an everburn urn with the four cap items on item
  * displays above it, bound chests and jars with their seals and a think tank on a bookshelf, takes a first- and a third-person screenshot, logs "TXTEST" lines and stops the client.
  */
-@EventBusSubscriber(modid = ThaumaturgicExploration.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = ThaumaturgicExploration.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class ClientAutotest {
     private static final String MODE = System.getProperty("thaumaturgicexploration.autotest");
     private static final Logger LOG = LogUtils.getLogger();
@@ -94,9 +94,9 @@ public final class ClientAutotest {
                 mc.options.renderDistance().set(4);
                 mc.options.simulationDistance().set(5);
                 deleteOldWorld(mc);
-                LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, LevelSettings.DifficultySettings.DEFAULT, true, WorldDataConfiguration.DEFAULT);
+                LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, false, net.minecraft.world.Difficulty.NORMAL, true, new net.minecraft.world.level.GameRules(), WorldDataConfiguration.DEFAULT);
                 LOG.info("TXTEST creating world {}", WORLD);
-                mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(20261101L, false, false), WorldPresets::createFlatWorldDimensions, title);
+                mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(20261101L, false, false), ra -> ra.registryOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), title);
             }
             return;
         }
@@ -177,7 +177,7 @@ public final class ClientAutotest {
     private static void shot(Minecraft mc, String what) {
         String name = "txtest_" + what + "_" + (System.currentTimeMillis() / 1000) + ".png";
         File file = new File(new File(mc.gameDirectory, "screenshots"), name);
-        Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), 1, msg -> LOG.info("TXTEST screenshot message: {}", msg.getString()));
+        Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), msg -> LOG.info("TXTEST screenshot message: {}", msg.getString()));
         LOG.info("TXTEST shot {}", file.getAbsolutePath());
     }
 

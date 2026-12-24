@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "wand_cores"
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {
@@ -18,14 +24,28 @@
       "amount": 8
     }
   ],
-  "catalyst": "thaumaturge:staff_rod_bone",
+  "catalyst": {
+    "item": "thaumaturge:staff_rod_bone"
+  },
   "components": [
-    "minecraft:wither_skeleton_skull",
-    "minecraft:rotten_flesh",
-    "minecraft:bone",
-    "thaumaturgicexploration:pure_brain",
-    "minecraft:bone",
-    "minecraft:rotten_flesh"
+    {
+      "item": "minecraft:wither_skeleton_skull"
+    },
+    {
+      "item": "minecraft:rotten_flesh"
+    },
+    {
+      "item": "minecraft:bone"
+    },
+    {
+      "item": "thaumaturgicexploration:pure_brain"
+    },
+    {
+      "item": "minecraft:bone"
+    },
+    {
+      "item": "minecraft:rotten_flesh"
+    }
   ],
   "instability": 6,
   "research": {

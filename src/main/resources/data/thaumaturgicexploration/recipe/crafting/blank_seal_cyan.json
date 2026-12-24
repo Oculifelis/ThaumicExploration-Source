@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "binding_seals"
+    }
+  ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
@@ -7,8 +13,12 @@
     " X "
   ],
   "key": {
-    "X": "thaumaturge:tallow",
-    "Z": "minecraft:cyan_dye"
+    "X": {
+      "item": "thaumaturge:tallow"
+    },
+    "Z": {
+      "item": "minecraft:cyan_dye"
+    }
   },
   "result": {
     "id": "thaumaturgicexploration:blank_seal_cyan"

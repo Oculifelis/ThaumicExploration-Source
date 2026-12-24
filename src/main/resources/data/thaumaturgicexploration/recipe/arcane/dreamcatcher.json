@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "taint_charms"
+    }
+  ],
   "type": "thaumaturge:arcane_workbench_shaped",
   "crystals": [
     {
@@ -11,10 +17,18 @@
     }
   ],
   "key": {
-    "G": "thaumaturge:tainted_goo",
-    "P": "thaumaturge:plank_greatwood",
-    "S": "thaumaturge:taint_tendril",
-    "F": "minecraft:feather"
+    "G": {
+      "item": "thaumaturge:tainted_goo"
+    },
+    "P": {
+      "item": "thaumaturge:plank_greatwood"
+    },
+    "S": {
+      "item": "thaumaturge:taint_tendril"
+    },
+    "F": {
+      "item": "minecraft:feather"
+    }
   },
   "pattern": [
     "GPG",

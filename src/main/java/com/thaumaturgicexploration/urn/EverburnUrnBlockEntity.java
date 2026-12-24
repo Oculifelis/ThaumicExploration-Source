@@ -1,5 +1,7 @@
 package com.thaumaturgicexploration.urn;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
 import com.leclowndu93150.thaumaturge.api.aura.VisRelayHelper;
 import com.thaumaturgicexploration.TXDataMaps;
@@ -10,14 +12,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-import org.jspecify.annotations.Nullable;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import com.leclowndu93150.thaumaturge.api.transaction.Transaction;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Turns vis into fluid: the Everburn Urn draws Ignis and fills itself with lava, which buckets and pipes take out of
@@ -30,7 +28,7 @@ public class EverburnUrnBlockEntity extends BlockEntity {
         super(TXRegistry.EVERBURN_URN_BE.get(), pos, state);
     }
 
-    public FluidStacksResourceHandler tank() {
+    public FluidTank tank() {
         return tank;
     }
 
@@ -39,24 +37,24 @@ public class EverburnUrnBlockEntity extends BlockEntity {
     }
 
     /** Output only: nothing can be poured in, and the capacity follows the data map. */
-    private final class Tank extends FluidStacksResourceHandler {
+    private final class Tank extends FluidTank {
         Tank() {
-            super(1, Integer.MAX_VALUE);
+            super(Integer.MAX_VALUE);
         }
 
         @Override
-        public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+        public int fill(FluidStack resource, FluidAction action) {
             return 0;
         }
 
         @Override
-        protected int getCapacity(int index, FluidResource resource) {
+        public int getCapacity() {
             UrnSource source = source();
             return source == null ? 0 : source.capacity();
         }
 
         @Override
-        protected void onContentsChanged(int index, FluidStack previousContents) {
+        protected void onContentsChanged() {
             setChanged();
         }
     }
@@ -66,12 +64,12 @@ public class EverburnUrnBlockEntity extends BlockEntity {
         if (source == null || level.getGameTime() % source.interval() != 0) {
             return;
         }
-        int stored = be.tank.getAmountAsInt(0);
+        int stored = be.tank.getFluidAmount();
         if (stored + source.mbPerDrain() > source.capacity()) {
             return;
         }
         if (drain((ServerLevel) level, pos, source)) {
-            be.tank.set(0, FluidResource.of(source.fluid()), stored + source.mbPerDrain());
+            be.tank.setFluid(new FluidStack(source.fluid(), stored + source.mbPerDrain()));
             be.setChanged();
         }
     }
@@ -92,14 +90,14 @@ public class EverburnUrnBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(ValueOutput out) {
-        super.saveAdditional(out);
-        tank.serialize(out);
+    protected void saveAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
+        super.saveAdditional(nbt, registries);
+        nbt.put("tank", tank.writeToNBT(registries, new CompoundTag()));
     }
 
     @Override
-    protected void loadAdditional(ValueInput in) {
-        super.loadAdditional(in);
-        tank.deserialize(in);
+    protected void loadAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
+        super.loadAdditional(nbt, registries);
+        tank.readFromNBT(registries, nbt.getCompound("tank"));
     }
 }

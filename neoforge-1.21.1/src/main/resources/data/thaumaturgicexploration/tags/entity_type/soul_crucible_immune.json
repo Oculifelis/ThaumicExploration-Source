@@ -1,9 +1,0 @@
-{
-  "replace": false,
-  "values": [
-    "minecraft:armor_stand",
-    "minecraft:player",
-    "minecraft:wither",
-    "minecraft:ender_dragon"
-  ]
-}

@@ -1,5 +1,7 @@
 package com.thaumaturgicexploration.taint;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import com.leclowndu93150.thaumaturge.content.entity.AbstractTaintacle;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
@@ -10,8 +12,8 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import com.thaumaturgicexploration.util.ValueInput;
+import com.thaumaturgicexploration.util.ValueOutput;
 
 /**
  * A small taintacle called up by the Ring of the Taintacle. It roots where it rises, lashes at hostile mobs (never
@@ -29,6 +31,12 @@ public final class TaintacleMinion extends AbstractTaintacle {
         return AbstractTaintacle.createTaintacleAttributes(5.0, 2.0);
     }
 
+    /** A summoned ally, so peaceful does not remove it (matches 26.1.2, where modded types stay in peaceful). */
+    @Override
+    protected boolean shouldDespawnInPeaceful() {
+        return false;
+    }
+
     public void setLifetime(int ticks) {
         lifetime = ticks;
     }
@@ -37,7 +45,7 @@ public final class TaintacleMinion extends AbstractTaintacle {
     protected void registerGoals() {
         goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0, true));
         targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Mob.class, 0, true, false,
-                (target, level) -> target instanceof Enemy && !(target instanceof TaintacleMinion)));
+                target -> target instanceof Enemy && !(target instanceof TaintacleMinion)));
     }
 
     @Override
@@ -59,14 +67,16 @@ public final class TaintacleMinion extends AbstractTaintacle {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
-        super.addAdditionalSaveData(output);
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        ValueOutput output = new ValueOutput(nbt, registryAccess());
+        super.addAdditionalSaveData(nbt);
         output.putInt("lifetime", lifetime);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-        super.readAdditionalSaveData(input);
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        ValueInput input = new ValueInput(nbt, registryAccess());
+        super.readAdditionalSaveData(nbt);
         lifetime = input.getIntOr("lifetime", 200);
     }
 }

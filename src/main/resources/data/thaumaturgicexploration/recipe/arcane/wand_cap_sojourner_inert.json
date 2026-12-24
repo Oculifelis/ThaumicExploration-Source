@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "sojourner_caps"
+    }
+  ],
   "type": "thaumaturge:arcane_workbench_shaped",
   "crystals": [
     {
@@ -15,8 +21,12 @@
     }
   ],
   "key": {
-    "A": "minecraft:lapis_lazuli",
-    "B": "minecraft:diamond"
+    "A": {
+      "item": "minecraft:lapis_lazuli"
+    },
+    "B": {
+      "item": "minecraft:diamond"
+    }
   },
   "pattern": [
     "ABA",

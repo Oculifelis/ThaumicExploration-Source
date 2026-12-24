@@ -1,6 +1,7 @@
 package com.thaumaturgicexploration.compat;
 
 import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
+import com.thaumaturgicexploration.TXConfig;
 import com.thaumaturgicexploration.ThaumaturgicExploration;
 import com.thaumaturgicexploration.brazier.SoulBrazierBlock;
 import com.thaumaturgicexploration.brazier.SoulBrazierBlockEntity;
@@ -11,7 +12,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
@@ -22,21 +23,34 @@ import snownee.jade.api.StreamServerDataProvider;
 import snownee.jade.api.WailaPlugin;
 import snownee.jade.api.config.IPluginConfig;
 
-/** Jade tooltips: a bound jar's network and contents, a Soul Brazier's state and the warp it holds. Loaded only with Jade. */
+/**
+ * Jade tooltips: a bound jar's network and contents, a Soul Brazier's state and the warp it holds. Loaded only with
+ * Jade, and only while the jade switch is on.
+ */
 @WailaPlugin
 public final class TXJadePlugin implements IWailaPlugin {
-    private static final Identifier JAR = ThaumaturgicExploration.id("bound_jar");
-    private static final Identifier BRAZIER = ThaumaturgicExploration.id("soul_brazier");
+    private static final ResourceLocation JAR = ThaumaturgicExploration.id("bound_jar");
+    private static final ResourceLocation BRAZIER = ThaumaturgicExploration.id("soul_brazier");
 
     @Override
     public void register(IWailaCommonRegistration registration) {
+        if (!TXConfig.Group.JADE.on() || !TXConfig.Group.SOUL_BRAZIER.on()) {
+            return;
+        }
         registration.registerBlockDataProvider(BrazierData.INSTANCE, SoulBrazierBlockEntity.class);
     }
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
-        registration.registerBlockComponent(JarTooltip.INSTANCE, BoundJarBlock.class);
-        registration.registerBlockComponent(BrazierData.INSTANCE, SoulBrazierBlock.class);
+        if (!TXConfig.Group.JADE.on()) {
+            return;
+        }
+        if (TXConfig.Group.BINDING_SEALS.on()) {
+            registration.registerBlockComponent(JarTooltip.INSTANCE, BoundJarBlock.class);
+        }
+        if (TXConfig.Group.SOUL_BRAZIER.on()) {
+            registration.registerBlockComponent(BrazierTooltip.INSTANCE, SoulBrazierBlock.class);
+        }
     }
 
     /** The jar's network name and contents are already synced to the client with the block entity. */
@@ -58,12 +72,12 @@ public final class TXJadePlugin implements IWailaPlugin {
             tooltip.add(Component.translatable("jade.thaumaturgicexploration.network", label));
             for (AspectInstance aspect : jar.shownContents().entries()) {
                 aspect.aspect().unwrapKey().ifPresent(k -> tooltip.add(Component.translatable("jade.thaumaturgicexploration.essentia",
-                        Component.translatable("aspect." + k.identifier().getNamespace() + "." + k.identifier().getPath()), aspect.amount())));
+                        Component.translatable("aspect." + k.location().getNamespace() + "." + k.location().getPath()), aspect.amount())));
             }
         }
 
         @Override
-        public Identifier getUid() {
+        public ResourceLocation getUid() {
             return JAR;
         }
     }
@@ -73,8 +87,8 @@ public final class TXJadePlugin implements IWailaPlugin {
                 ByteBufCodecs.BOOL, BrazierInfo::active, ByteBufCodecs.VAR_INT, BrazierInfo::warp, BrazierInfo::new);
     }
 
-    /** Stored warp lives only on the server, so it travels with Jade's own data request. */
-    enum BrazierData implements StreamServerDataProvider<BlockAccessor, BrazierInfo>, IBlockComponentProvider {
+    /** Stored warp lives only on the server, so it travels with Jade's own data request. The tooltip half is separate. */
+    enum BrazierData implements StreamServerDataProvider<BlockAccessor, BrazierInfo> {
         INSTANCE;
 
         @Override
@@ -89,8 +103,18 @@ public final class TXJadePlugin implements IWailaPlugin {
         }
 
         @Override
+        public ResourceLocation getUid() {
+            return BRAZIER;
+        }
+    }
+
+    /** Client half of the brazier tooltip; shares the uid of {@link BrazierData}. */
+    enum BrazierTooltip implements IBlockComponentProvider {
+        INSTANCE;
+
+        @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-            decodeFromData(accessor).ifPresent(info -> {
+            BrazierData.INSTANCE.decodeFromData(accessor).ifPresent(info -> {
                 tooltip.add(Component.translatable(info.active() ? "jade.thaumaturgicexploration.brazier.lit" : "jade.thaumaturgicexploration.brazier.out"));
                 if (info.warp() > 0) {
                     tooltip.add(Component.translatable("jade.thaumaturgicexploration.brazier.warp", info.warp()));
@@ -99,7 +123,7 @@ public final class TXJadePlugin implements IWailaPlugin {
         }
 
         @Override
-        public Identifier getUid() {
+        public ResourceLocation getUid() {
             return BRAZIER;
         }
     }

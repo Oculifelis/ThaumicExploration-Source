@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "boots"
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {
@@ -14,13 +20,25 @@
       "amount": 50
     }
   ],
-  "catalyst": "thaumaturge:traveller_boots",
+  "catalyst": {
+    "item": "thaumaturge:traveller_boots"
+  },
   "components": [
-    "thaumaturge:crystal_aqua",
-    "minecraft:snow_block",
-    "minecraft:snow_block",
-    "minecraft:snow_block",
-    "minecraft:blue_ice"
+    {
+      "item": "thaumaturge:crystal_aqua"
+    },
+    {
+      "item": "minecraft:snow_block"
+    },
+    {
+      "item": "minecraft:snow_block"
+    },
+    {
+      "item": "minecraft:snow_block"
+    },
+    {
+      "item": "minecraft:blue_ice"
+    }
   ],
   "instability": 4,
   "research": {

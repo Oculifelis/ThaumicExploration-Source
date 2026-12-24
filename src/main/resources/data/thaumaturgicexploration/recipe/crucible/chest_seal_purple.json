@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "binding_seals"
+    }
+  ],
   "type": "thaumaturge:crucible",
   "aspects": [
     {
@@ -22,7 +28,9 @@
       "amount": 6
     }
   ],
-  "catalyst": "thaumaturgicexploration:blank_seal_purple",
+  "catalyst": {
+    "item": "thaumaturgicexploration:blank_seal_purple"
+  },
   "research": {
     "entry": "thaumaturgicexploration:binding_seals"
   },

@@ -1,6 +1,12 @@
 {
   "values": {
     "thaumaturgicexploration:dreamcatcher": {
+      "neoforge:conditions": [
+        {
+          "type": "thaumaturgicexploration:feature",
+          "feature": "taint_charms"
+        }
+      ],
       "chance": 0.75,
       "damage_types": "#thaumaturgicexploration:dreamcatcher_wards",
       "attackers": "#thaumaturge:tainted"

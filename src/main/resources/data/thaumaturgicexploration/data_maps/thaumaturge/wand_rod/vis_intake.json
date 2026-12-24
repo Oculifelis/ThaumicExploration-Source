@@ -1,6 +1,12 @@
 {
   "values": {
     "thaumaturgicexploration:necromancer_staff": {
+      "neoforge:conditions": [
+        {
+          "type": "thaumaturgicexploration:feature",
+          "feature": "wand_cores"
+        }
+      ],
       "multiplier": 0.75
     }
   }

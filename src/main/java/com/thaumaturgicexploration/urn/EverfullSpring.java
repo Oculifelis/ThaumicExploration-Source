@@ -21,10 +21,9 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
-import org.jspecify.annotations.Nullable;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The original Thaumic Exploration Everfull Urn (TileEntityEverfullUrn), run in place of Thaumaturge's urn tick when the
@@ -34,7 +33,6 @@ import org.jspecify.annotations.Nullable;
 public final class EverfullSpring {
     /** Blocks the urn never waters: other urns, and sinks like the Jar of Oblivion that would drink forever. */
     public static final TagKey<Block> IGNORES = TagKey.create(Registries.BLOCK, ThaumaturgicExploration.id("everfull_urn_ignores"));
-    private static final FluidResource WATER = FluidResource.of(Fluids.WATER);
 
     private EverfullSpring() {}
 
@@ -73,14 +71,12 @@ public final class EverfullSpring {
 
     /** The urn never runs dry: keep Thaumaturge's 1000 mB tank brim full, so buckets, bottles and pipes always get water. */
     private static void topUp(BlockEntityEverfullUrn urn) {
-        int missing = BlockEntityEverfullUrn.CAPACITY - urn.waterAmount();
-        if (missing <= 0) {
+        if (urn.waterAmount() >= BlockEntityEverfullUrn.CAPACITY) {
             return;
         }
-        try (Transaction tx = Transaction.openRoot()) {
-            urn.getTank().insert(WATER, missing, tx);
-            tx.commit();
-        }
+        // UrnTank overrides fill() to return 0 (output-only to external pipes), so write the tank directly.
+        urn.getTank().setFluid(new FluidStack(Fluids.WATER, BlockEntityEverfullUrn.CAPACITY));
+        urn.setChanged();
     }
 
     private static void douse(ServerLevel level, BlockPos pos, AABB box) {
@@ -116,6 +112,9 @@ public final class EverfullSpring {
 
     /** True when the block at {@code p} can take water now: a cauldron below full, or a fluid handler with room for water. */
     private static boolean wants(ServerLevel level, BlockPos p) {
+        if (!level.isLoaded(p)) {
+            return false;
+        }
         BlockState state = level.getBlockState(p);
         if (state.is(IGNORES)) {
             return false;
@@ -126,13 +125,11 @@ public final class EverfullSpring {
         if (state.is(Blocks.WATER_CAULDRON)) {
             return state.getValue(LayeredCauldronBlock.LEVEL) < LayeredCauldronBlock.MAX_FILL_LEVEL;
         }
-        ResourceHandler<FluidResource> handler = level.getCapability(Capabilities.Fluid.BLOCK, p, Direction.UP);
+        IFluidHandler handler = level.getCapability(Capabilities.FluidHandler.BLOCK, p, Direction.UP);
         if (handler == null) {
             return false;
         }
-        try (Transaction tx = Transaction.openRoot()) {
-            return handler.insert(WATER, 1, tx) > 0;
-        }
+        return handler.fill(new FluidStack(Fluids.WATER, 1), IFluidHandler.FluidAction.SIMULATE) > 0;
     }
 
     private static void water(ServerLevel level, BlockPos p, UrnSpring spring, State state) {
@@ -146,13 +143,9 @@ public final class EverfullSpring {
             level.setBlockAndUpdate(p, next);
             return;
         }
-        ResourceHandler<FluidResource> handler = level.getCapability(Capabilities.Fluid.BLOCK, p, Direction.UP);
+        IFluidHandler handler = level.getCapability(Capabilities.FluidHandler.BLOCK, p, Direction.UP);
         if (handler != null) {
-            try (Transaction tx = Transaction.openRoot()) {
-                if (handler.insert(WATER, spring.mbPerPush(), tx) > 0) {
-                    tx.commit();
-                }
-            }
+            handler.fill(new FluidStack(Fluids.WATER, spring.mbPerPush()), IFluidHandler.FluidAction.EXECUTE);
         }
     }
 

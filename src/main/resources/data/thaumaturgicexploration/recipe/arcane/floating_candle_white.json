@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "trinkets"
+    }
+  ],
   "type": "thaumaturge:arcane_workbench_shapeless",
   "crystals": [
     {
@@ -7,11 +13,17 @@
     }
   ],
   "ingredients": [
-    "thaumaturge:candle_white",
-    "thaumaturge:candle_white",
-    "thaumaturge:candle_white",
     {
-      "neoforge:ingredient_type": "neoforge:components",
+      "item": "thaumaturge:candle_white"
+    },
+    {
+      "item": "thaumaturge:candle_white"
+    },
+    {
+      "item": "thaumaturge:candle_white"
+    },
+    {
+      "type": "neoforge:components",
       "items": "thaumaturge:essentia_crystal",
       "components": {
         "thaumaturge:crystal_aspect": {

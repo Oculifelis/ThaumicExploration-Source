@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "baguette_core"
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {
@@ -14,9 +20,13 @@
       "amount": 4
     }
   ],
-  "catalyst": "minecraft:bread",
+  "catalyst": {
+    "item": "minecraft:bread"
+  },
   "components": [
-    "thaumaturge:salis_mundus"
+    {
+      "item": "thaumaturge:salis_mundus"
+    }
   ],
   "instability": 3,
   "research": {

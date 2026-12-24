@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "soul_crucible"
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {
@@ -26,14 +32,28 @@
       "amount": 30
     }
   ],
-  "catalyst": "thaumaturge:crucible",
+  "catalyst": {
+    "item": "thaumaturge:crucible"
+  },
   "components": [
-    "minecraft:rotten_flesh",
-    "minecraft:bone",
-    "minecraft:ghast_tear",
-    "minecraft:soul_sand",
-    "thaumaturge:alembic",
-    "thaumaturge:smelter_basic"
+    {
+      "item": "minecraft:rotten_flesh"
+    },
+    {
+      "item": "minecraft:bone"
+    },
+    {
+      "item": "minecraft:ghast_tear"
+    },
+    {
+      "item": "minecraft:soul_sand"
+    },
+    {
+      "item": "thaumaturge:alembic"
+    },
+    {
+      "item": "thaumaturge:smelter_basic"
+    }
   ],
   "instability": 5,
   "research": {

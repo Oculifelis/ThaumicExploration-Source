@@ -1,0 +1,7 @@
+{
+  "render_type": "minecraft:cutout",
+  "parent": "thaumaturgicexploration:block/soul_crucible",
+  "textures": {
+    "side": "thaumaturgicexploration:block/soul_crucible_side_lit"
+  }
+}

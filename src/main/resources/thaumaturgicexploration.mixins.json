@@ -6,9 +6,7 @@
   "mixins": [
     "EverfullUrnMixin"
   ],
-  "client": [
-    "WindowNoFocusMixin"
-  ],
+  "client": [],
   "injectors": {
     "defaultRequire": 1
   }

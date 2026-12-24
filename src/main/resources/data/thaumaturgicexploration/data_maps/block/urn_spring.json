@@ -1,6 +1,12 @@
 {
   "values": {
     "thaumaturge:everfull_urn": {
+      "neoforge:conditions": [
+        {
+          "type": "thaumaturgicexploration:feature",
+          "feature": "everfull_urn"
+        }
+      ],
       "range": 3,
       "y_range": 2,
       "interval": 5,

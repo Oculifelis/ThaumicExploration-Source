@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "soul_brazier"
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {
@@ -14,11 +20,19 @@
       "amount": 32
     }
   ],
-  "catalyst": "minecraft:nether_star",
+  "catalyst": {
+    "item": "minecraft:nether_star"
+  },
   "components": [
-    "thaumaturge:brain",
-    "thaumaturge:ingot_void",
-    "thaumaturge:ingot_void"
+    {
+      "item": "thaumaturge:brain"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    }
   ],
   "instability": 7,
   "research": {

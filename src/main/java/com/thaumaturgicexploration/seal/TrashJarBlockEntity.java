@@ -12,8 +12,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-import org.jspecify.annotations.Nullable;
+import com.leclowndu93150.thaumaturge.api.transaction.TransactionContext;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Jar of Oblivion: a jar that is never full. It draws essentia from a tube above with weak suction, as the original
@@ -27,6 +27,16 @@ public class TrashJarBlockEntity extends BlockEntity implements IEssentiaTranspo
         @Override
         public AspectList contents() {
             return AspectList.EMPTY;
+        }
+
+        @Override
+        public int insert(Holder<IAspect> aspect, int amount, boolean simulate) {
+            return amount;
+        }
+
+        @Override
+        public int extract(Holder<IAspect> aspect, int amount, boolean simulate) {
+            return 0;
         }
 
         @Override

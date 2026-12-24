@@ -31,7 +31,7 @@ public record DisarmEffect(LevelBasedValue chance) implements EnchantmentEntityE
             return;
         }
         mob.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-        mob.spawnAtLocation(level, held);
+        mob.spawnAtLocation(held);
     }
 
     @Override

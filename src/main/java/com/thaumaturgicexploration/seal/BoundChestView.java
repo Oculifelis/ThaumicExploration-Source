@@ -15,6 +15,8 @@ record BoundChestView(Container shared, BoundChestBlockEntity chest) implements 
     @Override public int getMaxStackSize() { return shared.getMaxStackSize(); }
     @Override public void setChanged() { shared.setChanged(); }
     @Override public boolean canPlaceItem(int slot, ItemStack stack) { return shared.canPlaceItem(slot, stack); }
+    @Override public void startOpen(Player user) { chest.startOpen(user); }
+    @Override public void stopOpen(Player user) { chest.stopOpen(user); }
     @Override public void clearContent() { shared.clearContent(); }
     @Override public boolean stillValid(Player player) { return Container.stillValidBlockEntity(chest, player); }
 }

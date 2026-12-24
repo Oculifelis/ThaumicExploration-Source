@@ -11,12 +11,16 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -27,7 +31,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /** Use a book on it to feed it; use it empty-handed to take out what it has made (or the books, if it made nothing). */
 public class ThinkTankBlock extends BaseEntityBlock {
@@ -54,6 +58,12 @@ public class ThinkTankBlock extends BaseEntityBlock {
         return BlockJar.SHAPE;
     }
 
+    /** Blocks with a block entity draw nothing on this version unless they ask for their model. */
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
+    }
+
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new ThinkTankBlockEntity(pos, state);
@@ -61,17 +71,17 @@ public class ThinkTankBlock extends BaseEntityBlock {
 
     @Override
     public <E extends BlockEntity> @Nullable BlockEntityTicker<E> getTicker(Level level, BlockState state, BlockEntityType<E> type) {
-        return level.isClientSide() ? null : createTickerHelper(type, TXRegistry.THINK_TANK_BE.get(), ThinkTankBlockEntity::serverTick);
+        return createTickerHelper(type, TXRegistry.THINK_TANK_BE.get(), level.isClientSide() ? ThinkTankBlockEntity::clientTick : ThinkTankBlockEntity::serverTick);
     }
 
     @Override
-    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (ThinkTankBlockEntity.recipe(stack) == null || !(level.getBlockEntity(pos) instanceof ThinkTankBlockEntity tank)) {
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         ItemStack in = tank.stackIn(0);
         if (!in.isEmpty() && (!ItemStack.isSameItemSameComponents(in, stack) || in.getCount() >= stack.getMaxStackSize())) {
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide()) {
             int moved = Math.min(stack.getCount(), stack.getMaxStackSize() - in.getCount());
@@ -80,7 +90,7 @@ public class ThinkTankBlock extends BaseEntityBlock {
                 stack.shrink(moved);
             }
         }
-        return InteractionResult.SUCCESS;
+        return ItemInteractionResult.SUCCESS;
     }
 
     @Override
@@ -98,6 +108,18 @@ public class ThinkTankBlock extends BaseEntityBlock {
         return InteractionResult.SUCCESS;
     }
 
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    /** A comparator reads the books and results, as the original's did. */
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof ThinkTankBlockEntity tank
+                ? AbstractContainerMenu.getRedstoneSignalFromContainer(new SimpleContainer(tank.stackIn(0), tank.stackIn(1))) : 0;
+    }
+
     /** The brain glows and sheds enchanting glyphs while it reads. */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
@@ -105,5 +127,13 @@ public class ThinkTankBlock extends BaseEntityBlock {
             level.addParticle(ParticleTypes.ENCHANT, pos.getX() + 0.5 + random.nextGaussian() * 0.6, pos.getY() + 1.2,
                     pos.getZ() + 0.5 + random.nextGaussian() * 0.6, 0, -0.6, 0);
         }
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof ThinkTankBlockEntity be) {
+            be.preRemoveSideEffects(pos, state);
+        }
+        super.onRemove(state, level, pos, newState, moved);
     }
 }

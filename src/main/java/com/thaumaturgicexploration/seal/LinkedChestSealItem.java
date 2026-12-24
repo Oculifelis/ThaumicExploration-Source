@@ -9,7 +9,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 
 /**
@@ -35,6 +34,9 @@ public class LinkedChestSealItem extends Item {
             return InteractionResult.PASS;
         }
         if (context.getLevel() instanceof ServerLevel server) {
+            if (!Sealing.mayOpen(server, context.getClickedPos(), context.getPlayer())) {
+                return InteractionResult.FAIL;
+            }
             Sealing.bindChest(server, context.getClickedPos(), link);
             stack.consume(1, context.getPlayer());
         }
@@ -42,10 +44,10 @@ public class LinkedChestSealItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<Component> builder, TooltipFlag flag) {
         SealLink link = stack.get(TXRegistry.SEAL_LINK.get());
         if (link != null) {
-            builder.accept(Component.translatable("item.thaumaturgicexploration.linked_chest_seal.network",
+            builder.add(Component.translatable("item.thaumaturgicexploration.linked_chest_seal.network",
                     Component.translatable("color.minecraft." + link.color().getSerializedName()), link.id()));
         }
     }

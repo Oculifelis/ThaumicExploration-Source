@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "enchantments"
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {
@@ -14,11 +20,19 @@
       "amount": 16
     }
   ],
-  "catalyst": "minecraft:book",
+  "catalyst": {
+    "item": "minecraft:book"
+  },
   "components": [
-    "minecraft:golden_carrot",
-    "thaumaturge:salis_mundus",
-    "minecraft:golden_carrot"
+    {
+      "item": "minecraft:golden_carrot"
+    },
+    {
+      "item": "thaumaturge:salis_mundus"
+    },
+    {
+      "item": "minecraft:golden_carrot"
+    }
   ],
   "instability": 5,
   "research": {
@@ -28,7 +42,9 @@
     "id": "minecraft:enchanted_book",
     "components": {
       "minecraft:stored_enchantments": {
-        "thaumaturgicexploration:night_vision": 1
+        "levels": {
+          "thaumaturgicexploration:night_vision": 1
+        }
       }
     }
   }

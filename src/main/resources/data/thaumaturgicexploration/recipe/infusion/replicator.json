@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "replicator"
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {
@@ -18,15 +24,31 @@
       "amount": 20
     }
   ],
-  "catalyst": "thaumaturge:pedestal_arcane",
+  "catalyst": {
+    "item": "thaumaturge:pedestal_arcane"
+  },
   "components": [
-    "thaumaturge:arcane_workbench",
-    "minecraft:gold_ingot",
-    "thaumaturge:ingot_thaumium",
-    "minecraft:gold_ingot",
-    "thaumaturge:ingot_thaumium",
-    "minecraft:gold_ingot",
-    "thaumaturge:ingot_thaumium"
+    {
+      "item": "thaumaturge:arcane_workbench"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    }
   ],
   "instability": 9,
   "research": {

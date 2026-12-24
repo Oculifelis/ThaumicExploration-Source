@@ -19,10 +19,8 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.Consumable;
-import net.minecraft.world.item.component.TooltipDisplay;
 import com.thaumaturgicexploration.ThaumaturgicExploration;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Talisman of Nourishment: carried anywhere in the inventory, it eats harmless food from the hotbar into a store of
@@ -45,7 +43,10 @@ public class TalismanItem extends Item {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
+    public void inventoryTick(ItemStack stack, net.minecraft.world.level.Level anyLevel, Entity owner, int slot, boolean selected) {
+        if (!(anyLevel instanceof ServerLevel level)) {
+            return;
+        }
         Talisman settings = settings(stack);
         if (!(owner instanceof Player player) || settings == null || player.tickCount % settings.interval() != 0) {
             return;
@@ -70,8 +71,19 @@ public class TalismanItem extends Item {
                 continue;
             }
             int gained = Math.round((props.nutrition() + props.saturation()) / 2f);
+            ItemStack remainder = props.usingConvertsTo().map(ItemStack::copy).orElse(ItemStack.EMPTY);
+            if (remainder.isEmpty()) {
+                remainder = food.getCraftingRemainingItem();
+            }
             food.shrink(1);
-            level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EAT.value(), SoundSource.PLAYERS,
+            if (!remainder.isEmpty()) {
+                if (food.isEmpty()) {
+                    player.getInventory().setItem(i, remainder);
+                } else if (!player.getInventory().add(remainder)) {
+                    player.drop(remainder, false);
+                }
+            }
+            level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EAT, SoundSource.PLAYERS,
                     0.5f + 0.5f * level.getRandom().nextInt(2), (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.2f + 1f);
             return Math.min(capacity, points + Math.max(1, gained));
         }
@@ -79,9 +91,12 @@ public class TalismanItem extends Item {
     }
 
     /** Foods with any on-eat effect (poison, teleporting, clearing effects) are skipped, like the original's potion test. */
-    private static boolean harmful(ItemStack food) {
-        Consumable consumable = food.get(DataComponents.CONSUMABLE);
-        return consumable != null && !consumable.onConsumeEffects().isEmpty();
+    public static boolean harmful(ItemStack food) {
+        if (food.has(DataComponents.SUSPICIOUS_STEW_EFFECTS) || food.has(DataComponents.POTION_CONTENTS)) {
+            return true;
+        }
+        FoodProperties props = food.get(DataComponents.FOOD);
+        return props != null && !props.effects().isEmpty();
     }
 
     /** Tops up hunger first, then saturation up to the hunger level, one point of nourishment per point restored. */
@@ -117,7 +132,7 @@ public class TalismanItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
-        builder.accept(Component.translatable("item.thaumaturgicexploration.talisman_food.points", points(stack)));
+    public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<Component> builder, TooltipFlag flag) {
+        builder.add(Component.translatable("item.thaumaturgicexploration.talisman_food.points", points(stack)));
     }
 }

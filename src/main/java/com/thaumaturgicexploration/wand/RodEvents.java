@@ -23,10 +23,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Rods that care how their vis arrives (the Necromancer's staff core): vis_intake scales every gain the wand sees,
@@ -38,26 +38,30 @@ public final class RodEvents {
             TXRegistry.COMPONENTS.registerComponentType("last_vis", b -> b.persistent(WandVis.CODEC).networkSynchronized(WandVis.STREAM_CODEC));
 
     static @Nullable ResourceKey<WandRod> rodKey(ItemStack wand) {
-        WandParts parts = wand.isEmpty() ? null : WandVisHelper.partsOf(wand);
+        WandParts parts = RodBehaviour.isWand(wand) ? WandVisHelper.getParts(wand) : null;
         return parts == null ? null : TTWandParts.rods().getResourceKey(parts.rod()).orElse(null);
     }
 
     /** Called from the rod's update: every gain since the last check is cut to the intake multiplier. */
-    static void intake(ItemStack wand, VisIntake intake) {
-        WandVis now = WandVisHelper.chargeOf(wand);
+    static void intake(ItemStack wand, int max, VisIntake intake) {
+        WandVis now = WandVisHelper.getAllVis(wand);
         WandVis last = wand.get(LAST_VIS.get());
-        if (last != null && !last.equals(now)) {
+        if (now.equals(last)) {
+            return;
+        }
+        if (last != null) {
             Set<ResourceKey<IAspect>> keys = new HashSet<>(now.centivis().keySet());
             keys.addAll(last.centivis().keySet());
             WandVis next = now;
             for (ResourceKey<IAspect> aspect : keys) {
                 int gain = now.amount(aspect) - last.amount(aspect);
                 if (gain > 0) {
-                    next = next.with(aspect, last.amount(aspect) + (int) (gain * intake.multiplier()));
+                    int scaled = intake.multiplier() <= 0 ? 0 : Math.max(1, Math.round(gain * intake.multiplier()));
+                    next = next.with(aspect, Math.min(Math.max(max, last.amount(aspect)), last.amount(aspect) + scaled));
                 }
             }
             if (!next.equals(now)) {
-                WandVisHelper.writeCharge(wand, next);
+                WandVisHelper.setAllVis(wand, next);
                 now = next;
             }
         }
@@ -80,8 +84,8 @@ public final class RodEvents {
     }
 
     private static void feed(Player player, ItemStack wand, KillVis kill, float health) {
-        WandParts parts = WandVisHelper.partsOf(wand);
-        WandVis vis = WandVisHelper.chargeOf(wand);
+        WandParts parts = WandVisHelper.getParts(wand);
+        WandVis vis = WandVisHelper.getAllVis(wand);
         List<ResourceKey<IAspect>> low = new ArrayList<>();
         for (ResourceKey<IAspect> aspect : kill.aspects()) {
             if (vis.amount(aspect) < parts.maxCentivis()) {
@@ -93,19 +97,22 @@ public final class RodEvents {
         }
         ResourceKey<IAspect> aspect = low.get(player.getRandom().nextInt(low.size()));
         WandVis next = vis.with(aspect, Math.min(parts.maxCentivis(), vis.amount(aspect) + (int) (health * kill.centivisPerHealth())));
-        WandVisHelper.writeCharge(wand, next);
+        WandVisHelper.setAllVis(wand, next);
         wand.set(LAST_VIS.get(), next);  // a kill is not throttled by the intake
     }
 
-    /** A melee blow with the wand in the main hand applies the rod's hit effect to the victim. */
-    public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+    /** A melee blow that lands with the wand in the main hand applies the rod's hit effect to whatever it strikes, as the original did. */
+    public static void onDamage(LivingDamageEvent.Post event) {
+        if (event.getNewDamage() <= 0.0F) {
+            return;
+        }
         if (!(event.getSource().getDirectEntity() instanceof Player player) || event.getSource().getEntity() != player) {
             return;
         }
         ResourceKey<WandRod> key = rodKey(player.getMainHandItem());
         HitEffect hit = key == null ? null : TTWandParts.rods().getDataMap(TXDataMaps.HIT_EFFECT).get(key);
         LivingEntity victim = event.getEntity();
-        if (hit != null && victim instanceof Enemy) {
+        if (hit != null) {
             victim.addEffect(new MobEffectInstance(hit.effect(), hit.duration(), hit.amplifier()), player);
         }
     }

@@ -10,26 +10,39 @@ base {
     archivesName = "${mod_id}-${minecraft_version}"
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 repositories {
+    mavenCentral()
     flatDir { dirs 'libs' }
+    maven {
+        name = 'Curios'
+        url = 'https://maven.theillusivec4.top/'
+        content { includeGroup 'top.theillusivec4.curios' }
+    }
+    maven {
+        name = 'JEI'
+        url = 'https://maven.blamejared.com/'
+        content { includeGroup 'mezz.jei' }
+    }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
 }
 
 dependencies {
-    // Local copies of the jars installed in the Simply NeoForged instance (not committed, see libs/README.md).
-    implementation files('libs/thaumaturge-26.1.2-NeoForge-1.1.0.jar')
-    implementation files('libs/curios-neoforge-15.0.0+26.1.2.jar')
-    runtimeOnly files('libs/fundamentum-26.1.2-2.3.0.jar')
-    runtimeOnly files('libs/lithostitched-1.8.1-neoforge-26.1.jar')
+    // Local copy, not committed (see libs/README.md).
+    implementation files('libs/thaumaturge-1.21.1-NeoForge-1.1.1.jar')
+    implementation "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+    runtimeOnly files('libs/fundamentum-1.21.1-2.3.0.jar')
+    compileOnly 'org.jetbrains:annotations:24.1.0'
+    runtimeOnly "maven.modrinth:lithostitched:${lithostitched_version}"
     // Optional integrations: compiled against, never bundled; their plugin classes load only when the mod is present.
-    compileOnly files('libs/jei-26.1.2-common-api-29.47.0.111.jar')
-    compileOnly files('libs/Jade-mc26.1-NeoForge-26.1.12.jar')
-    compileOnly files('libs/casters_gauntlet-26.1.2-1.2.1.jar')
-    // Caster's Gauntlet compat test runs: gradlew runServer -Pwith_cg (local reference copy, never shipped)
-    if (project.hasProperty('with_cg')) {
-        runtimeOnly files('libs/casters_gauntlet-26.1.2-1.2.1.jar')
-    }
+    compileOnly("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}") { transitive = false }
+    compileOnly("mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}") { transitive = false }
+    compileOnly("maven.modrinth:jade:${jade_version}") { transitive = false }
 }
 
 neoForge {
@@ -40,7 +53,6 @@ neoForge {
             client()
             gameDirectory = project.file('run/client')
             jvmArgument '-Xmx3G'
-            // Development-only automated cap/urn check: tools/run_client_test.sh (-Pautotest=1)
             if (project.hasProperty('autotest')) {
                 systemProperty 'thaumaturgicexploration.autotest', project.property('autotest').toString()
             }
@@ -52,6 +64,7 @@ neoForge {
             systemProperty 'thaumaturgicexploration.selftest', 'true'
         }
         configureEach {
+            jvmArgument '-XX:ActiveProcessorCount=4'
             systemProperty 'forge.logging.markers', ''
             logLevel = org.slf4j.event.Level.INFO
         }

@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicexploration:feature",
+      "feature": "talisman"
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {
@@ -22,16 +28,34 @@
       "amount": 32
     }
   ],
-  "catalyst": "thaumaturge:primal_charm",
+  "catalyst": {
+    "item": "thaumaturge:primal_charm"
+  },
   "components": [
-    "minecraft:obsidian",
-    "minecraft:cooked_beef",
-    "minecraft:cooked_chicken",
-    "minecraft:cooked_porkchop",
-    "minecraft:cooked_cod",
-    "minecraft:bread",
-    "minecraft:chest",
-    "minecraft:golden_carrot"
+    {
+      "item": "minecraft:obsidian"
+    },
+    {
+      "item": "minecraft:cooked_beef"
+    },
+    {
+      "item": "minecraft:cooked_chicken"
+    },
+    {
+      "item": "minecraft:cooked_porkchop"
+    },
+    {
+      "item": "minecraft:cooked_cod"
+    },
+    {
+      "item": "minecraft:bread"
+    },
+    {
+      "item": "minecraft:chest"
+    },
+    {
+      "item": "minecraft:golden_carrot"
+    }
   ],
   "instability": 5,
   "research": {

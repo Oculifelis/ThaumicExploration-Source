@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "thaumaturgicexploration:bound_chest"
+    {
+      "id": "thaumaturgicexploration:bound_chest",
+      "required": false
+    }
   ]
 }

@@ -14,11 +14,19 @@
       "amount": 2
     }
   ],
-  "catalyst": "thaumaturge:brain",
+  "catalyst": {
+    "item": "thaumaturge:brain"
+  },
   "components": [
-    "minecraft:fermented_spider_eye",
-    "minecraft:golden_apple",
-    "minecraft:water_bucket"
+    {
+      "item": "minecraft:fermented_spider_eye"
+    },
+    {
+      "item": "minecraft:golden_apple"
+    },
+    {
+      "item": "minecraft:water_bucket"
+    }
   ],
   "instability": 3,
   "research": {

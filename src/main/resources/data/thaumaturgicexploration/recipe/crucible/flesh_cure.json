@@ -10,7 +10,9 @@
       "amount": 1
     }
   ],
-  "catalyst": "minecraft:rotten_flesh",
+  "catalyst": {
+    "item": "minecraft:rotten_flesh"
+  },
   "research": {
     "entry": "thaumaturgicexploration:flesh_cure"
   },

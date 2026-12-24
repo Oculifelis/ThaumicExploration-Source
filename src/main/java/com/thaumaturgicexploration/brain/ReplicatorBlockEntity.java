@@ -1,5 +1,10 @@
 package com.thaumaturgicexploration.brain;
 
+import java.util.Comparator;
+import java.util.Optional;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.SectionPos;
+import net.minecraft.nbt.CompoundTag;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectIndexAccess;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
@@ -15,6 +20,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -24,14 +32,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-import org.jspecify.annotations.Nullable;
+import com.thaumaturgicexploration.util.ValueInput;
+import com.thaumaturgicexploration.util.ValueOutput;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.neoforged.neoforge.items.IItemHandler;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Thaumic Replicator: holds a template of a plain building block (the replicable item tag). A redstone pulse starts
@@ -67,6 +72,7 @@ public class ReplicatorBlockEntity extends BlockEntity {
     private int made;
     private State state = State.IDLE;
     private AspectList required = AspectList.EMPTY;
+    private AspectList cost = AspectList.EMPTY;
     private int ticks;
     private final List<BlockPos> sources = new ArrayList<>();
     private final Output output = new Output();
@@ -99,22 +105,66 @@ public class ReplicatorBlockEntity extends BlockEntity {
     private void enter(State next) {
         state = next;
         required = next == State.CRAFTING ? AspectIndexAccess.of(template.copyWithCount(1)) : AspectList.EMPTY;
+        cost = required;
         ticks = 0;
         sources.clear();
+        sync();
+    }
+
+    /** The client shows the template above the block, and what is still needed to goggles. */
+    private void sync() {
         setChanged();
+        if (level != null && !level.isClientSide()) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
+    /**
+     * How large the template shows above the block: full while idle, nothing while essentia is drawn, then growing as
+     * the copy forms, as in the original.
+     */
+    public float shownSize(float partialTick) {
+        if (template.isEmpty()) {
+            return 0;
+        }
+        if (state != State.CRAFTING) {
+            return 1;
+        }
+        Replicator settings = required.isEmpty() ? settings() : null;
+        return settings == null ? 0 : Math.min(1, (ticks + partialTick) / settings.finishTicks());
+    }
+
+    /** What the whole copy costs. The client asks for it every frame of a craft, so it is kept until the craft changes. */
+    public AspectList cost() {
+        if (cost.isEmpty() && state == State.CRAFTING) {
+            cost = AspectIndexAccess.of(template.copyWithCount(1));
+        }
+        return cost;
+    }
+
+    /** The client counts the forming time itself between updates. */
+    public static void clientTick(Level level, BlockPos pos, BlockState state, ReplicatorBlockEntity rep) {
+        if (rep.state == State.CRAFTING && rep.required.isEmpty()) {
+            rep.ticks++;
+        }
+    }
+
+    /** The essentia this copy still needs; empty while idle. */
+    public AspectList required() {
+        return required;
     }
 
     void setTemplate(ItemStack stack) {
         template = stack.copyWithCount(1);
         made = 0;
-        setChanged();
+        sync();
     }
 
     /** Hands out every finished copy, keeping the template. */
     ItemStack takeMade() {
         ItemStack out = template.copyWithCount(made);
         made = 0;
-        setChanged();
+        sync();
         return out;
     }
 
@@ -160,17 +210,19 @@ public class ReplicatorBlockEntity extends BlockEntity {
             findSources(level, range);
         }
         for (BlockPos source : sources) {
+            if (!level.isLoaded(source)) {
+                continue;
+            }
             IEssentiaStorage storage = storageAt(level, source);
             if (storage == null) {
                 continue;
             }
             for (AspectInstance need : required.entries()) {
-                try (Transaction tx = Transaction.openRoot()) {
-                    if (storage.extract(need.aspect(), 1, tx) == 1) {
-                        tx.commit();
+                {
+                    if (storage.extract(need.aspect(), 1, false) == 1) {
                         required = required.reduce(need.aspect(), 1);
                         level.sendParticles(ParticleTypes.WITCH, source.getX() + 0.5, source.getY() + 1, source.getZ() + 0.5, 3, 0.2, 0.2, 0.2, 0);
-                        setChanged();
+                        sync();
                         return;
                     }
                 }
@@ -197,80 +249,74 @@ public class ReplicatorBlockEntity extends BlockEntity {
     private static final Direction[] FACES = {Direction.UP, Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
 
     private void findSources(ServerLevel level, int range) {
-        for (BlockPos p : BlockPos.betweenClosed(worldPosition.offset(-range, -range, -range), worldPosition.offset(range, range, range))) {
-            if (!p.equals(worldPosition) && level.getBlockEntity(p) != null
-                    && storageAt(level, p) != null) {
-                sources.add(p.immutable());
+        // Only blocks with a block entity can hold essentia, so the chunks' own lists are read rather than every block.
+        for (int x = SectionPos.blockToSectionCoord(worldPosition.getX() - range); x <= SectionPos.blockToSectionCoord(worldPosition.getX() + range); x++) {
+            for (int z = SectionPos.blockToSectionCoord(worldPosition.getZ() - range); z <= SectionPos.blockToSectionCoord(worldPosition.getZ() + range); z++) {
+                if (!level.hasChunk(x, z)) {
+                    continue;
+                }
+                LevelChunk chunk = level.getChunk(x, z);
+                for (BlockPos p : chunk.getBlockEntitiesPos()) {
+                    if (!p.equals(worldPosition) && Math.abs(p.getX() - worldPosition.getX()) <= range && Math.abs(p.getY() - worldPosition.getY()) <= range
+                            && Math.abs(p.getZ() - worldPosition.getZ()) <= range && storageAt(level, p) != null) {
+                        sources.add(p.immutable());
+                    }
+                }
             }
         }
+        sources.sort(Comparator.comparingDouble(p -> p.distSqr(worldPosition)));
     }
 
-    public ResourceHandler<ItemResource> output() {
+    public IItemHandler output() {
         return output;
     }
 
     /** Hoppers can pull the finished copies (never the template). */
-    private final class Output extends SnapshotJournal<Integer> implements ResourceHandler<ItemResource> {
+    private final class Output implements IItemHandler {
         @Override
-        public int size() {
+        public int getSlots() {
             return 1;
         }
 
         @Override
-        public ItemResource getResource(int index) {
-            return made > 0 ? ItemResource.of(template) : ItemResource.EMPTY;
+        public ItemStack getStackInSlot(int slot) {
+            return made > 0 ? template.copyWithCount(made) : ItemStack.EMPTY;
         }
 
         @Override
-        public long getAmountAsLong(int index) {
-            return made;
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            return stack;
         }
 
         @Override
-        public long getCapacityAsLong(int index, ItemResource resource) {
-            return template.getMaxStackSize();
-        }
-
-        @Override
-        public boolean isValid(int index, ItemResource resource) {
-            return false;
-        }
-
-        @Override
-        public int insert(int index, ItemResource resource, int amount, TransactionContext tx) {
-            return 0;
-        }
-
-        @Override
-        public int extract(int index, ItemResource resource, int amount, TransactionContext tx) {
-            if (made <= 0 || !resource.matches(template)) {
-                return 0;
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            if (made <= 0 || amount <= 0) {
+                return ItemStack.EMPTY;
             }
             int got = Math.min(amount, made);
-            updateSnapshots(tx);
-            made -= got;
-            return got;
+            ItemStack out = template.copyWithCount(got);
+            if (!simulate) {
+                made -= got;
+                sync();
+            }
+            return out;
         }
 
         @Override
-        protected Integer createSnapshot() {
-            return made;
+        public int getSlotLimit(int slot) {
+            return template.isEmpty() ? 64 : template.getMaxStackSize();
         }
 
         @Override
-        protected void revertToSnapshot(Integer snapshot) {
-            made = snapshot;
-        }
-
-        @Override
-        protected void onRootCommit(Integer original) {
-            setChanged();
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return false;
         }
     }
 
     @Override
-    protected void saveAdditional(ValueOutput out) {
-        super.saveAdditional(out);
+    protected void saveAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
+        ValueOutput out = new ValueOutput(nbt, registries);
+        super.saveAdditional(nbt, registries);
         if (!template.isEmpty()) {
             out.store("template", ItemStack.CODEC, template);
         }
@@ -283,21 +329,39 @@ public class ReplicatorBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(ValueInput in) {
-        super.loadAdditional(in);
+    protected void loadAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
+        ValueInput in = new ValueInput(nbt, registries);
+        super.loadAdditional(nbt, registries);
         template = in.read("template", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         made = in.getIntOr("made", 0);
         state = State.of(in.getStringOr("state", ""));
         boolean on = state == State.CRAFTING;
-        required = on ? in.read("required", AspectList.CODEC).orElse(AspectList.EMPTY) : AspectList.EMPTY;
+        Optional<AspectList> needed = on ? in.read("required", AspectList.CODEC) : Optional.empty();
+        if (on && needed.isEmpty()) { // the cost cannot be read: stop, rather than finish the copy for nothing
+            state = State.IDLE;
+            on = false;
+        }
+        required = needed.orElse(AspectList.EMPTY);
+        cost = AspectList.EMPTY;
         ticks = on ? in.getIntOr("ticks", 0) : 0;
         sources.clear();
     }
 
     @Override
-    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveCustomOnly(registries);
+    }
+
+    @Override
+    public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    /** Called by the block when it is broken: drops the finished copies, never the template. */
+    public void dropMade() {
         if (level != null && made > 0) {
-            net.minecraft.world.level.block.Block.popResource(level, pos, template.copyWithCount(made));
+            net.minecraft.world.level.block.Block.popResource(level, worldPosition, template.copyWithCount(made));
+            made = 0;
         }
     }
 }

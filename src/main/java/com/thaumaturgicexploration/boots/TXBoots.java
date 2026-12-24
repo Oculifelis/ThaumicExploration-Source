@@ -1,18 +1,18 @@
 package com.thaumaturgicexploration.boots;
 
+import com.thaumaturgicexploration.TXConfig.Group;
 import com.thaumaturgicexploration.TXRegistry;
 import com.thaumaturgicexploration.ThaumaturgicExploration;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.equipment.ArmorMaterial;
-import net.minecraft.world.item.equipment.ArmorType;
-import net.minecraft.world.item.equipment.EquipmentAsset;
-import net.minecraft.world.item.equipment.EquipmentAssets;
+import java.util.List;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -28,18 +28,26 @@ public final class TXBoots {
 
     private static final TagKey<Item> REPAIR = TagKey.create(Registries.ITEM, ThaumaturgicExploration.id("repairs_infused_boots"));
 
-    private static ArmorMaterial material(String asset) {
-        ResourceKey<EquipmentAsset> id = ResourceKey.create(EquipmentAssets.ROOT_ID, ThaumaturgicExploration.id(asset));
-        return new ArmorMaterial(25, Map.of(ArmorType.BOOTS, 3), 25, SoundEvents.ARMOR_EQUIP_LEATHER, 0, 0, REPAIR, id);
+    private static final DeferredRegister<ArmorMaterial> MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, ThaumaturgicExploration.MODID);
+
+    private static DeferredHolder<ArmorMaterial, ArmorMaterial> material(String asset) {
+        return MATERIALS.register(asset, () -> new ArmorMaterial(Map.of(ArmorItem.Type.BOOTS, 3), 25, SoundEvents.ARMOR_EQUIP_LEATHER,
+                () -> Ingredient.of(REPAIR), List.of(new ArmorMaterial.Layer(ThaumaturgicExploration.id(asset))), 0, 0));
     }
 
-    public static final DeferredItem<Item> METEOR = TXRegistry.item("meteor_boots",
-            p -> new Item(p.humanoidArmor(material("meteor"), ArmorType.BOOTS).rarity(Rarity.RARE)));
-    public static final DeferredItem<Item> COMET = TXRegistry.item("comet_boots",
-            p -> new Item(p.humanoidArmor(material("comet"), ArmorType.BOOTS).rarity(Rarity.RARE)));
+    private static final DeferredHolder<ArmorMaterial, ArmorMaterial> METEOR_MATERIAL = material("meteor");
+    private static final DeferredHolder<ArmorMaterial, ArmorMaterial> COMET_MATERIAL = material("comet");
+
+    public static final DeferredItem<Item> METEOR = TXRegistry.item(Group.BOOTS, "meteor_boots",
+            p -> new ArmorItem(METEOR_MATERIAL, ArmorItem.Type.BOOTS, p.durability(ArmorItem.Type.BOOTS.getDurability(25)).rarity(Rarity.RARE)));
+    public static final DeferredItem<Item> COMET = TXRegistry.item(Group.BOOTS, "comet_boots",
+            p -> new ArmorItem(COMET_MATERIAL, ArmorItem.Type.BOOTS, p.durability(ArmorItem.Type.BOOTS.getDurability(25)).rarity(Rarity.RARE)));
 
     public static void register(IEventBus bus) {
         ATTACHMENTS.register(bus);
+        if (Group.BOOTS.on()) {
+            MATERIALS.register(bus);
+        }
     }
 
     private TXBoots() {

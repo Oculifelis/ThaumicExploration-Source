@@ -12,16 +12,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.saveddata.SavedDataType;
+import com.thaumaturgicexploration.util.CodecSavedData;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /** Warp a Soul Brazier gave back while its owner was offline, handed over when they next log in. */
 public final class PendingWarp extends SavedData {
     private static final Codec<PendingWarp> CODEC = Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.INT)
             .xmap(PendingWarp::new, p -> p.owed);
-    private static final SavedDataType<PendingWarp> TYPE =
-            new SavedDataType<>(ThaumaturgicExploration.id("pending_warp"), PendingWarp::new, CODEC);
-
     private final Map<UUID, Integer> owed;
 
     private PendingWarp() {
@@ -33,7 +32,7 @@ public final class PendingWarp extends SavedData {
     }
 
     static PendingWarp get(MinecraftServer server) {
-        return server.getDataStorage().computeIfAbsent(TYPE);
+        return CodecSavedData.get(server, "thaumaturgicexploration_pending_warp", PendingWarp::new, CODEC);
     }
 
     void add(UUID player, int warp) {
@@ -51,5 +50,10 @@ public final class PendingWarp extends SavedData {
                 player.sendSystemMessage(Component.translatable("block.thaumaturgicexploration.soul_brazier.returned", warp));
             }
         }
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        return CodecSavedData.save(CODEC, this, tag, registries);
     }
 }

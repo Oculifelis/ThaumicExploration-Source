@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "#minecraft:logs",
+    "#minecraft:leaves",
     "#minecraft:planks",
     "#minecraft:wooden_slabs",
     "#minecraft:wooden_stairs",
@@ -51,5 +52,11 @@
     "minecraft:green_stained_glass",
     "minecraft:red_stained_glass",
     "minecraft:black_stained_glass"
+  ],
+  "remove": [
+    "#thaumaturge:greatwood_logs",
+    "#thaumaturge:silverwood_logs",
+    "thaumaturge:leaves_greatwood",
+    "thaumaturge:leaves_silverwood"
   ]
 }
